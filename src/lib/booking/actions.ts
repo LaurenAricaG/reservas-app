@@ -88,6 +88,22 @@ const DEFAULT_SERIES_MAP: Record<ReceiptType, string> = {
   FACTURA: "F001",
 };
 
+const BOOKING_STATUS_ES: Record<string, string> = {
+  PENDING: "Pendiente",
+  CONFIRMED: "Confirmada",
+  CHECKED_IN: "En estadía",
+  CANCELLED: "Cancelada",
+  NO_SHOW: "No se presentó",
+};
+
+const PAYMENT_METHOD_ES: Record<string, string> = {
+  CASH: "Efectivo",
+  CARD: "Tarjeta",
+  TRANSFER: "Transferencia",
+  YAPE: "Yape",
+  PLIN: "Plin",
+};
+
 async function issueReceiptNumber(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   receiptType: ReceiptType,
@@ -650,11 +666,11 @@ export async function registerBookingDepositAction(
       entity: "Booking",
       entityId: booking.id,
       details: {
-        mensaje: `Se registró un adelanto de S/ ${amount.toFixed(2)} (${data.method}) para la reserva ${booking.code} — Comprobante ${result.receiptNumber}`,
+        mensaje: `Se registró un adelanto de S/ ${amount.toFixed(2)} (${PAYMENT_METHOD_ES[data.method] || data.method}) para la reserva ${booking.code} — Constancia ${result.receiptNumber}`,
         codigo: booking.code,
         monto: amount,
-        metodo: data.method,
-        comprobante: result.receiptNumber,
+        metodo: PAYMENT_METHOD_ES[data.method] || data.method,
+        constancia: result.receiptNumber,
         turnoCajaId: openShift.id,
         adelantoAcumulado: result.newDepositPaid,
       },
@@ -746,10 +762,10 @@ export async function updateBookingStatusAction(
       entity: "Booking",
       entityId: booking.id,
       details: {
-        mensaje: `Reserva ${booking.code} cambió de ${booking.status} a ${status}`,
+        mensaje: `Reserva ${booking.code} cambió de ${BOOKING_STATUS_ES[booking.status] || booking.status} a ${BOOKING_STATUS_ES[status] || status}`,
         codigo: booking.code,
-        estadoAnterior: booking.status,
-        estadoNuevo: status,
+        estadoAnterior: BOOKING_STATUS_ES[booking.status] || booking.status,
+        estadoNuevo: BOOKING_STATUS_ES[status] || status,
         motivo: reason || "No especificado",
       },
     });
@@ -900,15 +916,18 @@ export async function cancelOrNoShowBookingAction(
       details: {
         mensaje:
           data.outcome === "NO_SHOW"
-            ? `Reserva ${booking.code} marcada como NO-SHOW (adelanto retenido: S/ ${depositPaid.toFixed(2)})`
+            ? `Reserva ${booking.code} marcada como "No se presentó" (adelanto retenido: S/ ${depositPaid.toFixed(2)})`
             : refundAmount > 0
-              ? `Reserva ${booking.code} cancelada con devolución de S/ ${refundAmount.toFixed(2)} (${data.refundMethod})`
+              ? `Reserva ${booking.code} cancelada con devolución de S/ ${refundAmount.toFixed(2)} (${PAYMENT_METHOD_ES[data.refundMethod] || data.refundMethod})`
               : `Reserva ${booking.code} cancelada sin devolución (adelanto retenido: S/ ${depositPaid.toFixed(2)})`,
         codigo: booking.code,
-        estadoNuevo: data.outcome,
+        estadoNuevo: BOOKING_STATUS_ES[data.outcome] || data.outcome,
         adelantoPrevio: depositPaid,
         montoDevuelto: refundAmount,
-        metodoDevolucion: refundAmount > 0 ? data.refundMethod : "No aplica",
+        metodoDevolucion:
+          refundAmount > 0
+            ? PAYMENT_METHOD_ES[data.refundMethod] || data.refundMethod
+            : "No aplica",
         turnoCajaId: openShiftId,
         motivo: data.reason,
       },

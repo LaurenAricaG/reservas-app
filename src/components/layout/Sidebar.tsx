@@ -21,6 +21,7 @@ import {
   FiTag,
   FiLayers,
   FiKey,
+  FiActivity,
 } from "react-icons/fi";
 import { MdOutlineMeetingRoom, MdOutlineApartment } from "react-icons/md";
 import { hasPermission } from "@/utils/permissions.utils";
@@ -161,13 +162,19 @@ export default function Sidebar({
           label: "Roles y Permisos",
           href: "/admin/roles",
           icon: FiKey,
-          permission: ["users:read", "users:manage"],
+          permission: ["roles:read", "roles:manage", "users:manage"],
+        },
+        {
+          label: "Auditoría / Logs",
+          href: "/admin/auditoria",
+          icon: FiActivity,
+          permission: ["logs:read", "logs:manage"],
         },
         {
           label: "Configuración",
           href: "/admin/configuracion",
           icon: FiSettings,
-          permission: "config:read",
+          permission: ["config:read", "config:manage", "users:manage"],
         },
       ],
     },

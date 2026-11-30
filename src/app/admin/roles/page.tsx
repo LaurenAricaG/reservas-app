@@ -16,7 +16,7 @@ export default async function RolesPage(props: RolesPageProps) {
   if (
     !hasPermission(
       permissions,
-      ["users:read", "users:manage"],
+      ["roles:read", "roles:manage", "users:manage"],
       session?.user?.role,
     )
   ) {

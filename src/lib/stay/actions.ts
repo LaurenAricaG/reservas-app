@@ -70,6 +70,14 @@ const DEFAULT_SERIES_MAP: Record<ReceiptType, string> = {
   FACTURA: "F001",
 };
 
+const PAYMENT_METHOD_ES: Record<string, string> = {
+  CASH: "Efectivo",
+  CARD: "Tarjeta",
+  TRANSFER: "Transferencia",
+  YAPE: "Yape",
+  PLIN: "Plin",
+};
+
 async function issueReceiptNumber(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   receiptType: ReceiptType,
@@ -659,10 +667,10 @@ export async function registerStayPaymentAction(
       entity: "Stay",
       entityId: stay.id,
       details: {
-        mensaje: `Abono de S/ ${amount.toFixed(2)} (${data.method}) registrado en estadía ${stay.code} — Constancia ${result.receiptNumber}`,
+        mensaje: `Abono de S/ ${amount.toFixed(2)} (${PAYMENT_METHOD_ES[data.method] || data.method}) registrado en estadía ${stay.code} — Constancia ${result.receiptNumber}`,
         codigo: stay.code,
         monto: amount,
-        metodo: data.method,
+        metodo: PAYMENT_METHOD_ES[data.method] || data.method,
         constancia: result.receiptNumber,
         turnoCajaId: openShift.id,
         pagadoAcumulado: result.newPaidAmount,

@@ -25,6 +25,7 @@ export interface UserActionResult<T = unknown> {
 }
 
 const MANAGE_PERMS = ["users:manage", "users:create", "users:update", "users:delete"];
+const MANAGE_ROLE_PERMS = ["roles:manage", "roles:create", "roles:update", "roles:delete", "users:manage"];
 
 /**
  * Crea un nuevo usuario con contraseña encriptada (bcryptjs) y auditoría.
@@ -244,11 +245,19 @@ export async function updateUserAction(
       entityId: existing.id,
       details: {
         mensaje: `Se actualizó el usuario "${data.name}" (@${data.username}) — Rol: ${targetRole.name}${passwordHash ? " (contraseña actualizada)" : ""}`,
-        usuarioId: existing.id,
-        username: data.username,
-        rolAnterior: existing.role.name,
-        rolNuevo: targetRole.name,
-        cambioContrasena: Boolean(passwordHash),
+        antes: {
+          name: existing.name,
+          username: existing.username,
+          email: existing.email,
+          rol: existing.role.name,
+        },
+        despues: {
+          name: data.name,
+          username: data.username,
+          email: data.email,
+          rol: targetRole.name,
+          cambioContrasena: Boolean(passwordHash),
+        },
       },
     });
 
@@ -348,7 +357,7 @@ export async function createRoleAction(
     const session = await auth();
     const permissions = session?.user?.permissions ?? [];
 
-    if (!hasPermission(permissions, MANAGE_PERMS, session?.user?.role)) {
+    if (!hasPermission(permissions, MANAGE_ROLE_PERMS, session?.user?.role)) {
       return {
         success: false,
         message: "No tienes permiso para crear roles.",
@@ -439,7 +448,7 @@ export async function updateRoleAction(
     const session = await auth();
     const permissions = session?.user?.permissions ?? [];
 
-    if (!hasPermission(permissions, MANAGE_PERMS, session?.user?.role)) {
+    if (!hasPermission(permissions, MANAGE_ROLE_PERMS, session?.user?.role)) {
       return {
         success: false,
         message: "No tienes permiso para editar roles y permisos.",
@@ -457,7 +466,10 @@ export async function updateRoleAction(
     }
 
     const data = parsed.data;
-    const existing = await prisma.role.findUnique({ where: { id: data.id } });
+    const existing = await prisma.role.findUnique({
+      where: { id: data.id },
+      include: { permissions: { select: { permissionId: true } } },
+    });
     if (!existing) {
       return { success: false, message: "No se encontró el rol." };
     }
@@ -514,9 +526,16 @@ export async function updateRoleAction(
       entityId: existing.id,
       details: {
         mensaje: `Se actualizó el rol "${data.name}" con ${uniquePermIds.length} permisos asignados`,
-        rolId: existing.id,
-        nombre: data.name,
-        totalPermisos: uniquePermIds.length,
+        antes: {
+          name: existing.name,
+          description: existing.description,
+          totalPermisos: existing.permissions.length,
+        },
+        despues: {
+          name: data.name,
+          description: data.description,
+          totalPermisos: uniquePermIds.length,
+        },
       },
     });
 
@@ -547,7 +566,7 @@ export async function toggleRoleStatusAction(
     const session = await auth();
     const permissions = session?.user?.permissions ?? [];
 
-    if (!hasPermission(permissions, MANAGE_PERMS, session?.user?.role)) {
+    if (!hasPermission(permissions, MANAGE_ROLE_PERMS, session?.user?.role)) {
       return {
         success: false,
         message: "No tienes permiso para cambiar el estado de roles.",

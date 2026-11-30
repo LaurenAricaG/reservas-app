@@ -70,81 +70,111 @@ async function main() {
   });
   console.log("✔ Roles creados (ADMIN, RECEPCIONISTA, LIMPIEZA)");
 
-  // 4. Permisos Granulares
+  // 4. Permisos Granulares por Módulo y Acción
   const permissionsList = [
-    // Habitaciones
-    {
-      code: "rooms:read",
-      name: "Ver tablero y habitaciones",
-      module: "habitaciones",
-    },
-    {
-      code: "rooms:manage",
-      name: "Crear y editar habitaciones",
-      module: "habitaciones",
-    },
-    {
-      code: "rooms:clean",
-      name: "Marcar habitación como limpia",
-      module: "habitaciones",
-    },
+    // Categorías
+    { code: "categories:read", name: "Ver categorías", module: "categorias" },
+    { code: "categories:create", name: "Crear categorías", module: "categorias" },
+    { code: "categories:edit", name: "Editar categorías", module: "categorias" },
+    { code: "categories:delete", name: "Desactivar / restaurar categorías", module: "categorias" },
+
+    // Productos / Frigobar
+    { code: "products:read", name: "Ver catálogo de productos", module: "productos" },
+    { code: "products:create", name: "Crear productos", module: "productos" },
+    { code: "products:edit", name: "Editar productos y stock", module: "productos" },
+    { code: "products:delete", name: "Desactivar / restaurar productos", module: "productos" },
+
+    // Pisos
+    { code: "floors:read", name: "Ver pisos", module: "pisos" },
+    { code: "floors:create", name: "Crear pisos", module: "pisos" },
+    { code: "floors:edit", name: "Editar pisos", module: "pisos" },
+    { code: "floors:delete", name: "Desactivar / restaurar pisos", module: "pisos" },
+
+    // Habitaciones y Tipos de Habitación
+    { code: "rooms:read", name: "Ver rack, habitaciones y tipos", module: "habitaciones" },
+    { code: "rooms:create", name: "Crear habitaciones y tipos", module: "habitaciones" },
+    { code: "rooms:edit", name: "Editar habitaciones y tipos", module: "habitaciones" },
+    { code: "rooms:delete", name: "Poner fuera de servicio / restaurar", module: "habitaciones" },
+    { code: "rooms:clean", name: "Marcar habitación como limpia", module: "habitaciones" },
+
+    // Huéspedes
+    { code: "guests:read", name: "Ver directorio de huéspedes", module: "huespedes" },
+    { code: "guests:create", name: "Registrar huéspedes", module: "huespedes" },
+    { code: "guests:edit", name: "Editar datos de huéspedes", module: "huespedes" },
+    { code: "guests:delete", name: "Desactivar / restaurar huéspedes", module: "huespedes" },
+
+    // Caja
+    { code: "cash:read", name: "Ver turnos y movimientos de caja", module: "caja" },
+    { code: "cash:open", name: "Abrir turno de caja", module: "caja" },
+    { code: "cash:close", name: "Cerrar y arquear turno de caja", module: "caja" },
+
     // Reservas
     { code: "bookings:read", name: "Ver reservas", module: "reservas" },
     { code: "bookings:create", name: "Crear reservas", module: "reservas" },
-    { code: "bookings:cancel", name: "Cancelar reservas", module: "reservas" },
-    // Estadías y Alquileres
-    {
-      code: "stays:read",
-      name: "Ver huéspedes y estadías activas",
-      module: "estadias",
-    },
-    { code: "stays:checkin", name: "Realizar Check-In", module: "estadias" },
-    {
-      code: "stays:checkout",
-      name: "Realizar Check-Out y liquidación",
-      module: "estadias",
-    },
-    {
-      code: "stays:add_extra",
-      name: "Agregar consumos de frigobar",
-      module: "estadias",
-    },
-    // Caja
-    { code: "cash:read", name: "Ver movimientos de caja", module: "caja" },
-    { code: "cash:open", name: "Abrir turno de caja", module: "caja" },
-    {
-      code: "cash:close",
-      name: "Cerrar y arquear turno de caja",
-      module: "caja",
-    },
-    // Productos / Frigobar
-    {
-      code: "products:read",
-      name: "Ver catálogo de productos",
-      module: "productos",
-    },
-    {
-      code: "products:manage",
-      name: "Gestionar productos y precios",
-      module: "productos",
-    },
-    // Usuarios y Configuración
-    {
-      code: "users:manage",
-      name: "Gestionar empleados y permisos",
-      module: "usuarios",
-    },
-    {
-      code: "reports:read",
-      name: "Ver reportes y ganancias",
-      module: "reportes",
-    },
+    { code: "bookings:update", name: "Editar reservas y cobrar adelantos", module: "reservas" },
+    { code: "bookings:cancel", name: "Cancelar reservas y marcar no presentado", module: "reservas" },
+
+    // Estadías (Check-In / Check-Out)
+    { code: "stays:read", name: "Ver estadías activas e historial", module: "estadias" },
+    { code: "stays:checkin", name: "Realizar Check-In y cobrar abonos", module: "estadias" },
+    { code: "stays:add_extra", name: "Agregar consumos extras", module: "estadias" },
+    { code: "stays:checkout", name: "Realizar Check-Out, liquidación y extensión", module: "estadias" },
+
+    // Usuarios
+    { code: "users:read", name: "Ver usuarios del sistema", module: "usuarios" },
+    { code: "users:create", name: "Crear usuarios", module: "usuarios" },
+    { code: "users:update", name: "Editar usuarios y contraseñas", module: "usuarios" },
+    { code: "users:delete", name: "Desactivar / restaurar usuarios", module: "usuarios" },
+
+    // Roles y Permisos
+    { code: "roles:read", name: "Ver roles y permisos", module: "roles" },
+    { code: "roles:create", name: "Crear roles", module: "roles" },
+    { code: "roles:update", name: "Editar roles y asignar permisos", module: "roles" },
+    { code: "roles:delete", name: "Desactivar / restaurar roles", module: "roles" },
+
+    // Configuración del Hotel
+    { code: "config:read", name: "Ver configuración del hotel", module: "configuracion" },
+    { code: "config:update", name: "Editar configuración del hotel", module: "configuracion" },
+
+    // Reportes
+    { code: "reports:read", name: "Ver reportes y ganancias", module: "reportes" },
+
+    // Auditoría / Log de Actividades
+    { code: "logs:read", name: "Ver bitácora de auditoría y actividad", module: "auditoria" },
   ];
+
+  // Eliminar permisos obsoletos que ya no formen parte del esquema granular
+  const validCodes = permissionsList.map((p) => p.code);
+  await prisma.permission.deleteMany({
+    where: { code: { notIn: validCodes } },
+  });
+
+  const recepAllowedCodes = new Set([
+    "rooms:read",
+    "rooms:clean",
+    "guests:read",
+    "guests:create",
+    "guests:edit",
+    "bookings:read",
+    "bookings:create",
+    "bookings:update",
+    "bookings:cancel",
+    "stays:read",
+    "stays:checkin",
+    "stays:add_extra",
+    "stays:checkout",
+    "cash:read",
+    "cash:open",
+    "cash:close",
+    "products:read",
+  ]);
+
+  const cleanAllowedCodes = new Set(["rooms:read", "rooms:clean"]);
 
   for (const p of permissionsList) {
     const perm = await prisma.permission.upsert({
       where: { code: p.code },
-      update: {},
+      update: { name: p.name, module: p.module },
       create: p,
     });
 
@@ -158,13 +188,7 @@ async function main() {
     });
 
     // Asignar permisos operativos al RECEPCIONISTA
-    if (
-      p.module === "habitaciones" ||
-      p.module === "reservas" ||
-      p.module === "estadias" ||
-      p.module === "caja" ||
-      p.code === "products:read"
-    ) {
+    if (recepAllowedCodes.has(p.code)) {
       await prisma.rolePermission.upsert({
         where: {
           roleId_permissionId: { roleId: recepRole.id, permissionId: perm.id },
@@ -174,8 +198,8 @@ async function main() {
       });
     }
 
-    // Asignar permiso de limpieza al personal de LIMPIEZA
-    if (p.code === "rooms:clean" || p.code === "rooms:read") {
+    // Asignar permisos de limpieza al personal de LIMPIEZA
+    if (cleanAllowedCodes.has(p.code)) {
       await prisma.rolePermission.upsert({
         where: {
           roleId_permissionId: { roleId: cleanRole.id, permissionId: perm.id },
@@ -185,7 +209,7 @@ async function main() {
       });
     }
   }
-  console.log("✔ Permisos asignados a los roles");
+  console.log(`✔ ${permissionsList.length} permisos granulares sincronizados y asignados a los roles`);
 
   // 5. Usuario Administrador por defecto
   const salt = await bcrypt.genSalt(10);

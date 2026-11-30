@@ -59,7 +59,7 @@ export default function RolesManagement({
 
   const canManage = hasPermission(
     permissions,
-    ["users:manage", "users:create", "users:update", "users:delete"],
+    ["roles:create", "roles:update", "roles:delete", "roles:manage", "users:manage"],
     userRole,
   );
 
