@@ -245,7 +245,7 @@ export default function Rooms({
                       onValueChange={handleFloorChange}
                       options={floorOptions}
                       placeholder="Todos los pisos"
-                      searchable={false}
+                      maxVisibleItems={3}
                     />
                 </div>
 
@@ -256,7 +256,7 @@ export default function Rooms({
                   onValueChange={handleStatusChange}
                   options={statusOptions}
                   placeholder="Todos los estados"
-                  searchable={false}
+                  maxVisibleItems={3}
                 />
               </div>
             </div>

@@ -228,7 +228,6 @@ export default function GuestModal({
                   });
                 }
               }}
-              searchable={false}
               disabled={loading}
             />
           </div>

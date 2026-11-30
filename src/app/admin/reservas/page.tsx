@@ -69,15 +69,22 @@ export default async function ReservasPage(props: ReservasPageProps) {
     ];
   }
 
-  const validStatuses: BookingStatus[] = [
-    "PENDING",
-    "CONFIRMED",
-    "CHECKED_IN",
-    "CANCELLED",
-    "NO_SHOW",
-  ];
-  if (validStatuses.includes(statusFilter as BookingStatus)) {
-    whereClause.status = statusFilter;
+  if (statusFilter === "COMPLETED") {
+    whereClause.status = "CHECKED_IN";
+    whereClause.stays = { some: { status: "COMPLETED" } };
+  } else if (statusFilter === "CHECKED_IN") {
+    whereClause.status = "CHECKED_IN";
+    whereClause.stays = { none: { status: "COMPLETED" } };
+  } else {
+    const validStatuses: BookingStatus[] = [
+      "PENDING",
+      "CONFIRMED",
+      "CANCELLED",
+      "NO_SHOW",
+    ];
+    if (validStatuses.includes(statusFilter as BookingStatus)) {
+      whereClause.status = statusFilter;
+    }
   }
 
   if (originFilter === "RECEPTION" || originFilter === "WEB") {

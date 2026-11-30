@@ -493,7 +493,6 @@ export default function BookingModal({
                   }));
                 }}
                 options={stayModeOptions}
-                searchable={false}
               />
             </div>
           </div>
@@ -774,7 +773,6 @@ export default function BookingModal({
                       setPaymentMethod(val as PaymentMethod)
                     }
                     options={PAYMENT_METHOD_OPTIONS}
-                    searchable={false}
                     disabled={numericDeposit <= 0}
                   />
                 </div>

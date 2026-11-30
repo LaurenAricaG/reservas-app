@@ -185,7 +185,6 @@ export default function ExtendStayModal({
                   handleUnitsOrModeChange(val as "NIGHTS" | "HOURS", units)
                 }
                 options={MODE_OPTIONS}
-                searchable={false}
               />
             </div>
           </div>

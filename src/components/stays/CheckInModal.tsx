@@ -409,7 +409,6 @@ export default function CheckInModal({
                       }
                     }}
                     options={entryTypeOptions}
-                    searchable={false}
                   />
                 </div>
               </div>
@@ -452,7 +451,6 @@ export default function CheckInModal({
                       setPriceManuallyEdited(false);
                     }}
                     options={stayModeOptions}
-                    searchable={false}
                   />
                 </div>
               </div>
@@ -501,7 +499,6 @@ export default function CheckInModal({
                       }
                     }}
                     options={entryTypeOptions}
-                    searchable={false}
                   />
                 </div>
               </div>
@@ -757,7 +754,6 @@ export default function CheckInModal({
                   value={paymentMethod}
                   onValueChange={(val) => setPaymentMethod(val as PaymentMethod)}
                   options={PAYMENT_METHOD_OPTIONS}
-                  searchable={false}
                   disabled={numericInitialPayment <= 0}
                 />
               </div>

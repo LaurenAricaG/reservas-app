@@ -232,7 +232,8 @@ export default function Products({
                 onValueChange={handleCategoryChange}
                 options={categoryOptions}
                 placeholder="Todas las categorías"
-                searchable={false}
+                searchable
+                maxVisibleItems={3}
               />
             </div>
 
@@ -243,7 +244,7 @@ export default function Products({
                 onValueChange={handleStatusChange}
                 options={statusOptions}
                 placeholder="Todos los estados"
-                searchable={false}
+                maxVisibleItems={3}
               />
             </div>
           </div>

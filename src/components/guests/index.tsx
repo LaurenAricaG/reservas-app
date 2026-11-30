@@ -231,7 +231,7 @@ export default function Guests({
                 onValueChange={handleDocTypeChange}
                 options={docTypeOptions}
                 placeholder="Todos los documentos"
-                searchable={false}
+                maxVisibleItems={3}
               />
             </div>
 
@@ -242,7 +242,7 @@ export default function Guests({
                 onValueChange={handleStatusChange}
                 options={statusOptions}
                 placeholder="Todos los estados"
-                searchable={false}
+                maxVisibleItems={3}
               />
             </div>
           </div>

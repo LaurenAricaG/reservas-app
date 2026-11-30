@@ -241,7 +241,6 @@ export default function CheckOutModal({
                 value={receiptType}
                 onValueChange={(val) => setReceiptType(val as ReceiptType)}
                 options={RECEIPT_TYPE_OPTIONS}
-                searchable={false}
               />
             </div>
           </div>
@@ -294,7 +293,6 @@ export default function CheckOutModal({
                       setPaymentMethod(val as PaymentMethod)
                     }
                     options={PAYMENT_METHOD_OPTIONS}
-                    searchable={false}
                   />
                 </div>
               </div>
@@ -339,7 +337,6 @@ export default function CheckOutModal({
                 setDepositAction(val as "RETURNED" | "RETAINED")
               }
               options={DEPOSIT_RETURN_OPTIONS}
-              searchable={false}
             />
           </div>
         )}

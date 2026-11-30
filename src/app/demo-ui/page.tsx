@@ -342,6 +342,7 @@ function DemoUIContent() {
                 options={cityOptions}
                 value={selectedCity}
                 onChange={(e) => setSelectedCity(e.target.value)}
+                searchable
                 maxVisibleItems={4}
                 searchPlaceholder="Buscar entre 12 ciudades..."
               />
@@ -353,6 +354,7 @@ function DemoUIContent() {
                 options={countryOptions}
                 value={selectedCountry}
                 onChange={(e) => setSelectedCountry(e.target.value)}
+                searchable
                 maxVisibleItems={3}
                 searchPlaceholder="Filtrar países..."
               />

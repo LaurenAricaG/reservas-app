@@ -127,6 +127,7 @@ export default function Bookings({
     { value: "PENDING", label: "Pendientes" },
     { value: "CONFIRMED", label: "Confirmadas" },
     { value: "CHECKED_IN", label: "En estadía" },
+    { value: "COMPLETED", label: "Finalizadas" },
     { value: "CANCELLED", label: "Canceladas" },
     { value: "NO_SHOW", label: "No se presentó" },
   ];
@@ -318,7 +319,7 @@ export default function Bookings({
                 onValueChange={(val) => updateFilterParam("status", val)}
                 options={statusOptions}
                 placeholder="Todos los estados"
-                searchable={false}
+                maxVisibleItems={3}
               />
             </div>
 
@@ -328,7 +329,7 @@ export default function Bookings({
                 onValueChange={(val) => updateFilterParam("origin", val)}
                 options={originOptions}
                 placeholder="Todos los orígenes"
-                searchable={false}
+                maxVisibleItems={3}
               />
             </div>
           </div>

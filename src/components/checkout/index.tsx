@@ -197,7 +197,7 @@ export default function CheckOutManagement({
                 value={currentView}
                 onValueChange={handleViewChange}
                 options={viewOptions}
-                searchable={false}
+                maxVisibleItems={3}
               />
             </div>
           </div>

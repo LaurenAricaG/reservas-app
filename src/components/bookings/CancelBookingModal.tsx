@@ -221,7 +221,6 @@ export default function CancelBookingModal({
                 if (val === "NO_SHOW") setRefundMode("NONE");
               }}
               options={OUTCOME_OPTIONS}
-              searchable={false}
             />
           </div>
           {outcome === "NO_SHOW" && hasDeposit && (
@@ -246,7 +245,6 @@ export default function CancelBookingModal({
                     setRefundMode(val as "NONE" | "REFUND")
                   }
                   options={REFUND_POLICY_OPTIONS}
-                  searchable={false}
                 />
               </div>
             </div>
@@ -296,7 +294,6 @@ export default function CancelBookingModal({
                           setRefundMethod(val as PaymentMethod)
                         }
                         options={PAYMENT_METHOD_OPTIONS}
-                        searchable={false}
                       />
                     </div>
                   </div>

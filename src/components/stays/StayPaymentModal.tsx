@@ -217,7 +217,6 @@ export default function StayPaymentModal({
                 value={method}
                 onValueChange={(val) => setMethod(val as PaymentMethod)}
                 options={PAYMENT_METHOD_OPTIONS}
-                searchable={false}
               />
             </div>
           </div>

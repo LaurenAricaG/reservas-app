@@ -29,7 +29,7 @@ export interface SelectProps {
   placeholder?: string;
   error?: string;
   disabled?: boolean;
-  /** Habilitar o deshabilitar explícitamente el buscador. Si es undefined, se muestra automáticamente cuando las opciones superan `searchThreshold` */
+  /** Habilitar el buscador interno (por defecto false) */
   searchable?: boolean;
   /** Cantidad mínima de opciones a partir de la cual el buscador aparece automáticamente (por defecto 6) */
   searchThreshold?: number;
@@ -64,7 +64,7 @@ const Select = forwardRef<SelectRef, SelectProps>(
       placeholder = "Seleccionar una opción...",
       error,
       disabled = false,
-      searchable,
+      searchable = false,
       searchThreshold = 6,
       searchPlaceholder = "Buscar opción...",
       maxVisibleItems,
@@ -139,11 +139,8 @@ const Select = forwardRef<SelectRef, SelectProps>(
       value: currentValue,
     }));
 
-    // Determinar si mostrar buscador automáticamente cuando la cantidad de opciones es grande
-    const shouldShowSearch = React.useMemo(() => {
-      if (typeof searchable === "boolean") return searchable;
-      return parsedOptions.length >= searchThreshold;
-    }, [searchable, parsedOptions.length, searchThreshold]);
+    // Mostrar buscador únicamente cuando se habilita explícitamente con searchable={true}
+    const shouldShowSearch = Boolean(searchable);
 
     // Cerrar menú al hacer clic afuera
     useEffect(() => {

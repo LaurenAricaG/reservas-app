@@ -211,7 +211,7 @@ export default function Categories({
                 onValueChange={handleStatusChange}
                 options={statusOptions}
                 placeholder="Todos los estados"
-                searchable={false}
+                maxVisibleItems={3}
               />
             </div>
           </div>

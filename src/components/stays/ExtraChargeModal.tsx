@@ -212,7 +212,6 @@ export default function ExtraChargeModal({
                 setErrors({});
               }}
               options={CHARGE_TYPE_OPTIONS}
-              searchable={false}
             />
           </div>
         </div>
