@@ -22,6 +22,9 @@ import {
   User,
   Role,
   Permission,
+  HotelConfig,
+  ReceiptSeries,
+  AuditLog,
 } from "@/generated/prisma/client";
 
 export type {
@@ -48,4 +51,7 @@ export type {
   User,
   Role,
   Permission,
+  HotelConfig,
+  ReceiptSeries,
+  AuditLog,
 };
