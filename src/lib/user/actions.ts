@@ -116,6 +116,7 @@ export async function createUserAction(
     });
 
     revalidatePath("/admin/usuarios");
+    revalidatePath("/admin/roles");
 
     return {
       success: true,
@@ -252,6 +253,7 @@ export async function updateUserAction(
     });
 
     revalidatePath("/admin/usuarios");
+    revalidatePath("/admin/roles");
 
     return {
       success: true,
@@ -319,6 +321,7 @@ export async function toggleUserStatusAction(
     });
 
     revalidatePath("/admin/usuarios");
+    revalidatePath("/admin/roles");
 
     return {
       success: true,
@@ -410,6 +413,7 @@ export async function createRoleAction(
     });
 
     revalidatePath("/admin/usuarios");
+    revalidatePath("/admin/roles");
 
     return {
       success: true,
@@ -517,6 +521,7 @@ export async function updateRoleAction(
     });
 
     revalidatePath("/admin/usuarios");
+    revalidatePath("/admin/roles");
 
     return {
       success: true,
@@ -583,6 +588,7 @@ export async function toggleRoleStatusAction(
     });
 
     revalidatePath("/admin/usuarios");
+    revalidatePath("/admin/roles");
 
     return {
       success: true,

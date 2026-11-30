@@ -20,6 +20,7 @@ import {
   FiX,
   FiTag,
   FiLayers,
+  FiKey,
 } from "react-icons/fi";
 import { MdOutlineMeetingRoom, MdOutlineApartment } from "react-icons/md";
 import { hasPermission } from "@/utils/permissions.utils";
@@ -154,6 +155,12 @@ export default function Sidebar({
           label: "Usuarios",
           href: "/admin/usuarios",
           icon: FiShield,
+          permission: ["users:read", "users:manage"],
+        },
+        {
+          label: "Roles y Permisos",
+          href: "/admin/roles",
+          icon: FiKey,
           permission: ["users:read", "users:manage"],
         },
         {
