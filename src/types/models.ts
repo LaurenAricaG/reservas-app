@@ -19,6 +19,9 @@ import {
   StayStatus,
   StayGuest,
   StayExtraCharge,
+  User,
+  Role,
+  Permission,
 } from "@/generated/prisma/client";
 
 export type {
@@ -42,4 +45,7 @@ export type {
   StayStatus,
   StayGuest,
   StayExtraCharge,
+  User,
+  Role,
+  Permission,
 };

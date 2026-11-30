@@ -151,10 +151,10 @@ export default function Sidebar({
           permission: "reports:read",
         },
         {
-          label: "Usuarios & Permisos",
+          label: "Usuarios",
           href: "/admin/usuarios",
           icon: FiShield,
-          permission: "users:read",
+          permission: ["users:read", "users:manage"],
         },
         {
           label: "Configuración",
