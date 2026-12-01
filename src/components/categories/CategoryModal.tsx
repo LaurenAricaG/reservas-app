@@ -15,7 +15,7 @@ import {
   createCategoryAction,
   updateCategoryAction,
 } from "@/lib/category";
-import { FiTag, FiFileText } from "react-icons/fi";
+import { FiTag, FiFileText, FiCheck } from "react-icons/fi";
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -137,7 +137,8 @@ export default function CategoryModal({
             disabled={loading}
             className="shadow-2xs font-semibold"
           >
-            {isEditing ? "Actualizar" : "Guardar"}
+            <FiCheck className="w-4 h-4" />
+            <span>{isEditing ? "Actualizar" : "Guardar"}</span>
           </Button>
         </>
       }

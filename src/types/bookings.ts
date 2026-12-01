@@ -82,3 +82,16 @@ export interface SerializedBooking {
   paymentsCount: number;
   payments?: SerializedBookingPayment[];
 }
+
+export interface CalendarEventItem {
+  id: number;
+  kind: "STAY" | "BOOKING";
+  code: string;
+  roomId: number;
+  guestFullName: string;
+  status: string;
+  startDate: string;
+  endDate: string;
+  totalPrice: number;
+  paidAmount: number;
+}

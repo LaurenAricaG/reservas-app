@@ -6,6 +6,7 @@ import { hasPermission } from "@/utils/permissions.utils";
 import type {
   BookingOrigin,
   BookingStatus,
+  CalendarEventItem,
   SerializedBooking,
   SerializedBookingGuestOption,
   SerializedBookingRoomOption,
@@ -95,6 +96,8 @@ export default async function ReservasPage(props: ReservasPageProps) {
   startOfToday.setHours(0, 0, 0, 0);
   const endOfToday = new Date();
   endOfToday.setHours(23, 59, 59, 999);
+  const calendarWindowStart = new Date(startOfToday);
+  calendarWindowStart.setDate(calendarWindowStart.getDate() - 2);
 
   const [
     bookingsFromDb,
@@ -106,6 +109,8 @@ export default async function ReservasPage(props: ReservasPageProps) {
     roomsDb,
     guestsDb,
     openCashShift,
+    calendarBookingsDb,
+    calendarStaysDb,
   ] = await Promise.all([
     prisma.booking.findMany({
       where: whereClause,
@@ -145,6 +150,23 @@ export default async function ReservasPage(props: ReservasPageProps) {
     prisma.cashShift.findFirst({
       where: { status: "OPEN" },
       select: { id: true },
+    }),
+    prisma.booking.findMany({
+      where: {
+        status: { in: ["PENDING", "CONFIRMED"] },
+        checkOutDate: { gte: calendarWindowStart },
+      },
+      include: {
+        guest: { select: { firstName: true, lastName: true } },
+      },
+      orderBy: { checkInDate: "asc" },
+    }),
+    prisma.stay.findMany({
+      where: { status: "ACTIVE" },
+      include: {
+        primaryGuest: { select: { firstName: true, lastName: true } },
+      },
+      orderBy: { checkInAt: "asc" },
     }),
   ]);
 
@@ -210,11 +232,39 @@ export default async function ReservasPage(props: ReservasPageProps) {
     businessName: g.businessName,
   }));
 
+  const calendarEvents: CalendarEventItem[] = [
+    ...calendarStaysDb.map((s) => ({
+      id: s.id,
+      kind: "STAY" as const,
+      code: s.code,
+      roomId: s.roomId,
+      guestFullName: `${s.primaryGuest.firstName} ${s.primaryGuest.lastName}`,
+      status: s.status,
+      startDate: s.checkInAt.toISOString(),
+      endDate: s.expectedCheckOut.toISOString(),
+      totalPrice: Number(s.totalAmount),
+      paidAmount: Number(s.paidAmount),
+    })),
+    ...calendarBookingsDb.map((b) => ({
+      id: b.id,
+      kind: "BOOKING" as const,
+      code: b.code,
+      roomId: b.roomId,
+      guestFullName: `${b.guest.firstName} ${b.guest.lastName}`,
+      status: b.status,
+      startDate: b.checkInDate.toISOString(),
+      endDate: b.checkOutDate.toISOString(),
+      totalPrice: Number(b.totalPrice),
+      paidAmount: Number(b.depositPaid),
+    })),
+  ];
+
   const totalPages = Math.ceil(totalItems / limit) || 1;
 
   return (
     <Bookings
       initialBookings={initialBookings}
+      calendarEvents={calendarEvents}
       rooms={rooms}
       guests={guests}
       hasOpenCashShift={Boolean(openCashShift)}

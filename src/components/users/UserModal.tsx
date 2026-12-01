@@ -190,7 +190,7 @@ export default function UserModal({
             loading={loading}
           >
             <FiCheck className="w-4 h-4" />
-            <span>{isEditing ? "Guardar Cambios" : "Crear Usuario"}</span>
+            <span>{isEditing ? "Actualizar" : "Guardar"}</span>
           </Button>
         </div>
       }

@@ -48,6 +48,7 @@ export interface SerializedPendingBookingOption {
   roomId: number;
   roomNumber: string;
   roomTypeName: string;
+  roomStatus: RoomStatus;
   guestId: number;
   guestFullName: string;
   checkInDate: string;

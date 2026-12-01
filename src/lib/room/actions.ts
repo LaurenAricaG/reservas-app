@@ -158,7 +158,7 @@ export async function updateRoomAction(
     if (
       !hasPermission(
         permissions,
-        ["rooms:update", "rooms:edit", "rooms:manage"],
+        ["rooms:edit"],
         session?.user?.role,
       )
     ) {
@@ -354,7 +354,7 @@ export async function setRoomOutOfServiceAction(
     if (
       !hasPermission(
         permissions,
-        ["rooms:update", "rooms:edit", "rooms:manage", "rooms:delete"],
+        ["rooms:delete"],
         session?.user?.role,
       )
     ) {
@@ -456,7 +456,7 @@ export async function restoreRoomToServiceAction(
     if (
       !hasPermission(
         permissions,
-        ["rooms:update", "rooms:edit", "rooms:manage"],
+        ["rooms:delete"],
         session?.user?.role,
       )
     ) {

@@ -87,33 +87,63 @@ export async function createAuditLog({
   userId,
 }: CreateAuditLogParams) {
   try {
-    let resolvedUserId = userId;
+    let resolvedUserId = userId ?? null;
     let resolvedUserData: {
-      usuarioId?: number | null;
-      username?: string | null;
-      nombre?: string | null;
-      rol?: string | null;
+      usuarioId: number | null;
+      nombre: string;
+      usuario: string;
+      rol: string;
     } | null = null;
 
-    if (!resolvedUserId) {
-      const session = await auth();
-      if (session?.user) {
-        resolvedUserId = session.user.id ? Number(session.user.id) : null;
+    const session = await auth();
+    if (session?.user) {
+      const sessionUserId = session.user.id ? Number(session.user.id) : null;
+      if (!resolvedUserId || resolvedUserId === sessionUserId) {
+        resolvedUserId = sessionUserId;
+        if (session.user.name && session.user.username && session.user.role) {
+          resolvedUserData = {
+            usuarioId: resolvedUserId,
+            nombre: session.user.name,
+            usuario: session.user.username,
+            rol: session.user.role,
+          };
+        }
+      }
+    }
+
+    // Si aún faltan datos del responsable (ej. se pasó un userId explícito o faltó algún campo), consultar BD
+    if (!resolvedUserData && resolvedUserId) {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: resolvedUserId },
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          role: { select: { name: true } },
+        },
+      });
+
+      if (dbUser) {
         resolvedUserData = {
-          usuarioId: resolvedUserId,
-          username: session.user.username || null,
-          nombre: session.user.name || null,
-          rol: session.user.role || null,
+          usuarioId: dbUser.id,
+          nombre: dbUser.name,
+          usuario: dbUser.username,
+          rol: dbUser.role.name,
         };
       }
     }
 
+    const finalResponsible = details.usuarioResponsable ||
+      resolvedUserData || {
+        usuarioId: resolvedUserId,
+        nombre: "Sistema",
+        usuario: "sistema",
+        rol: "SISTEMA",
+      };
+
     const enrichedDetails = translateAuditValue({
       ...details,
-      usuarioResponsable: details.usuarioResponsable || resolvedUserData || {
-        usuarioId: resolvedUserId ?? null,
-        referencia: "Sistema / Sesión actual",
-      },
+      usuarioResponsable: finalResponsible,
       fechaRegistro: new Date().toISOString(),
     }) as Record<string, any>;
 
@@ -122,7 +152,7 @@ export async function createAuditLog({
         action,
         entity,
         entityId: entityId ?? null,
-        userId: resolvedUserId ?? null,
+        userId: resolvedUserId,
         details: enrichedDetails,
       },
     });

@@ -37,6 +37,11 @@ interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   booking?: SerializedBooking | null;
+  initialPrefill?: {
+    roomId: number;
+    checkInDate: string;
+    checkOutDate: string;
+  } | null;
   rooms: SerializedBookingRoomOption[];
   guests: SerializedBookingGuestOption[];
   hasOpenCashShift: boolean;
@@ -102,6 +107,7 @@ export default function BookingModal({
   isOpen,
   onClose,
   booking,
+  initialPrefill,
   rooms,
   guests,
   hasOpenCashShift,
@@ -226,16 +232,18 @@ export default function BookingModal({
       const tomorrow = new Date(today);
       tomorrow.setDate(tomorrow.getDate() + 1);
 
-      const defaultRoom = rooms[0] ?? null;
+      const prefillRoom = initialPrefill
+        ? rooms.find((r) => r.id === initialPrefill.roomId) ?? rooms[0] ?? null
+        : rooms[0] ?? null;
       setStayMode("NIGHTLY");
       setGuestId(guests[0] ? String(guests[0].id) : "");
-      setRoomId(defaultRoom ? String(defaultRoom.id) : "");
-      setCheckInDate(toInputDate(today));
-      setCheckOutDate(toInputDate(tomorrow));
+      setRoomId(prefillRoom ? String(prefillRoom.id) : "");
+      setCheckInDate(initialPrefill?.checkInDate || toInputDate(today));
+      setCheckOutDate(initialPrefill?.checkOutDate || toInputDate(tomorrow));
       setStartTime(toInputTime(today));
       setHoursCount("3");
       setNumberOfGuests("1");
-      setTotalPrice(defaultRoom ? defaultRoom.basePrice.toFixed(2) : "");
+      setTotalPrice(prefillRoom ? prefillRoom.basePrice.toFixed(2) : "");
       setPriceManuallyEdited(false);
       setInitialDeposit("0");
       setPaymentMethod("CASH");
@@ -246,7 +254,7 @@ export default function BookingModal({
 
     setErrors({});
     setServerError(null);
-  }, [isOpen, booking, rooms, guests]);
+  }, [isOpen, booking, initialPrefill, rooms, guests]);
 
   // Recalcular tarifa automáticamente
   useEffect(() => {
@@ -409,7 +417,7 @@ export default function BookingModal({
             loading={loading}
           >
             <FiCheck className="w-4 h-4" />
-            <span>{isEditing ? "Guardar Cambios" : "Registrar Reserva"}</span>
+            <span>{isEditing ? "Actualizar" : "Guardar"}</span>
           </Button>
         </div>
       }

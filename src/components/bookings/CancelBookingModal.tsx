@@ -177,8 +177,8 @@ export default function CancelBookingModal({
             <FiXCircle className="w-4 h-4" />
             <span>
               {outcome === "NO_SHOW"
-                ? "Marcar como No se presentó"
-                : "Confirmar Cancelación"}
+                ? "No se presentó"
+                : "Cancelar Reserva"}
             </span>
           </Button>
         </div>

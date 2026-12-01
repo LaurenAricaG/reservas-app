@@ -134,7 +134,7 @@ export default function StayPaymentModal({
             disabled={!hasOpenCashShift}
           >
             <FiCheck className="w-4 h-4" />
-            <span>Registrar Abono</span>
+            <span>Guardar</span>
           </Button>
         </div>
       }

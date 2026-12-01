@@ -178,7 +178,7 @@ export default function CheckOutModal({
             <span>
               {finalPending > 0
                 ? `Cobrar S/ ${finalPending.toFixed(2)} y Finalizar`
-                : "Finalizar Check-Out"}
+                : "Finalizar"}
             </span>
           </Button>
         </div>

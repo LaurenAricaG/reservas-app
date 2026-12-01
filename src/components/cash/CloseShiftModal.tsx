@@ -123,7 +123,7 @@ export default function CloseShiftModal({
             loading={loading}
           >
             <FiLock className="w-4 h-4" />
-            <span>Confirmar Cierre de Caja</span>
+            <span>Cerrar Turno</span>
           </Button>
         </div>
       }

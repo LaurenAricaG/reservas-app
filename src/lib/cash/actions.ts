@@ -200,7 +200,14 @@ export async function closeCashShiftAction(
     const shift = await prisma.cashShift.findUnique({
       where: { id: shiftId },
       include: {
-        user: { select: { name: true, username: true } },
+        user: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            role: { select: { name: true } },
+          },
+        },
         payments: {
           select: { amount: true, method: true },
         },
@@ -254,7 +261,12 @@ export async function closeCashShiftAction(
       details: {
         mensaje: `Se cerró el turno de caja #${updated.id}. Esperado: S/ ${expectedCash.toFixed(2)} | Contado: S/ ${actualCashRounded.toFixed(2)} | Diferencia: S/ ${difference.toFixed(2)}`,
         turnoId: updated.id,
-        responsableApertura: shift.user.name,
+        responsableApertura: {
+          usuarioId: shift.user.id,
+          nombre: shift.user.name,
+          usuario: shift.user.username,
+          rol: shift.user.role.name,
+        },
         saldoInicial: initialCashNum,
         cobrosEfectivo: cashCollected,
         cobrosDigitales: digitalCollected,

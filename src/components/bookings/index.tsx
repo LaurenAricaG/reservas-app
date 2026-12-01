@@ -9,6 +9,7 @@ import {
   FiClock,
   FiCheckCircle,
   FiLogIn,
+  FiList,
 } from "react-icons/fi";
 import PageHeader from "../ui/PageHeader";
 import {
@@ -20,6 +21,7 @@ import {
   type SelectOption,
 } from "../ui";
 import TableBookings from "./TableBookings";
+import AvailabilityCalendar from "./AvailabilityCalendar";
 import BookingModal from "./BookingModal";
 import DepositModal from "./DepositModal";
 import BookingDetailModal from "./BookingDetailModal";
@@ -30,6 +32,7 @@ import {
 } from "@/lib/booking";
 import { hasPermission } from "@/utils/permissions.utils";
 import type {
+  CalendarEventItem,
   SerializedBooking,
   SerializedBookingGuestOption,
   SerializedBookingRoomOption,
@@ -37,6 +40,7 @@ import type {
 
 interface BookingsProps {
   initialBookings: SerializedBooking[];
+  calendarEvents: CalendarEventItem[];
   rooms: SerializedBookingRoomOption[];
   guests: SerializedBookingGuestOption[];
   hasOpenCashShift: boolean;
@@ -59,6 +63,7 @@ interface BookingsProps {
 
 export default function Bookings({
   initialBookings,
+  calendarEvents,
   rooms,
   guests,
   hasOpenCashShift,
@@ -75,10 +80,18 @@ export default function Bookings({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // Vista activa: Lista o Calendario de Disponibilidad
+  const [viewMode, setViewMode] = useState<"LIST" | "CALENDAR">("LIST");
+
   // Modales
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [selectedBooking, setSelectedBooking] =
     useState<SerializedBooking | null>(null);
+  const [prefillSlot, setPrefillSlot] = useState<{
+    roomId: number;
+    checkInDate: string;
+    checkOutDate: string;
+  } | null>(null);
 
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [depositBooking, setDepositBooking] =
@@ -219,6 +232,36 @@ export default function Bookings({
     setIsCancelModalOpen(true);
   };
 
+  const handleSelectFreeSlot = (
+    roomId: number,
+    checkInDate: string,
+    checkOutDate: string,
+  ) => {
+    setSelectedBooking(null);
+    setPrefillSlot({ roomId, checkInDate, checkOutDate });
+    setIsFormModalOpen(true);
+  };
+
+  const handleSelectCalendarBooking = async (bookingId: number) => {
+    setIsDetailModalOpen(true);
+    setIsDetailLoading(true);
+    setDetailBooking(null);
+    try {
+      const res = await getBookingDetailAction(bookingId);
+      if (res.success && res.data) {
+        setDetailBooking(res.data);
+      } else {
+        toast.error(res.message || "No se pudo cargar el detalle de la reserva.");
+        setIsDetailModalOpen(false);
+      }
+    } catch {
+      toast.error("Error de conexión al cargar el detalle de la reserva.");
+      setIsDetailModalOpen(false);
+    } finally {
+      setIsDetailLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -229,16 +272,48 @@ export default function Bookings({
           { label: "reservas" },
         ]}
         action={
-          canCreate ? (
-            <Button
-              variant="primary"
-              onClick={handleOpenCreate}
-              className="shadow-2xs font-semibold"
-            >
-              <FiPlus className="w-4 h-4" />
-              <span>Nueva Reserva</span>
-            </Button>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center bg-bg-card border border-border-default rounded-xl p-1 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setViewMode("LIST")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  viewMode === "LIST"
+                    ? "bg-brand-600 text-white shadow-2xs"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <FiList className="w-3.5 h-3.5" />
+                <span>Lista</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("CALENDAR")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  viewMode === "CALENDAR"
+                    ? "bg-brand-600 text-white shadow-2xs"
+                    : "text-text-secondary hover:text-text-primary"
+                }`}
+              >
+                <FiCalendar className="w-3.5 h-3.5" />
+                <span>Calendario</span>
+              </button>
+            </div>
+
+            {canCreate && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setPrefillSlot(null);
+                  handleOpenCreate();
+                }}
+                className="shadow-2xs font-semibold"
+              >
+                <FiPlus className="w-4 h-4" />
+                <span>Nueva Reserva</span>
+              </Button>
+            )}
+          </div>
         }
       />
 
@@ -301,8 +376,17 @@ export default function Bookings({
         </div>
       </div>
 
-      {/* Main Content Card */}
-      <div className="bg-bg-card border border-border-default/80 rounded-2xl shadow-xs">
+      {/* Main Content: Calendario Visual o Lista */}
+      {viewMode === "CALENDAR" ? (
+        <AvailabilityCalendar
+          rooms={rooms}
+          events={calendarEvents}
+          canCreate={canCreate}
+          onSelectFreeSlot={handleSelectFreeSlot}
+          onSelectBookingEvent={handleSelectCalendarBooking}
+        />
+      ) : (
+        <div className="bg-bg-card border border-border-default/80 rounded-2xl shadow-xs">
         {/* Filters Bar */}
         <div className="px-6 py-4 border-b border-border-soft flex flex-col xl:flex-row items-stretch xl:items-center gap-4 bg-bg-card justify-between rounded-t-2xl relative z-20">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
@@ -381,6 +465,7 @@ export default function Bookings({
           </>
         )}
       </div>
+      )}
 
       {/* MODALES */}
       <BookingModal
@@ -388,8 +473,10 @@ export default function Bookings({
         onClose={() => {
           setIsFormModalOpen(false);
           setSelectedBooking(null);
+          setPrefillSlot(null);
         }}
         booking={selectedBooking}
+        initialPrefill={prefillSlot}
         rooms={rooms}
         guests={guests}
         hasOpenCashShift={hasOpenCashShift}

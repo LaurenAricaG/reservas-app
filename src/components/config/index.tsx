@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-  FiSave,
+  FiCheck,
   FiAlertCircle,
   FiHome,
   FiPhone,
@@ -132,8 +132,8 @@ export default function HotelConfigManagement({
               loading={loading}
               className="shadow-2xs font-semibold"
             >
-              <FiSave className="w-4 h-4" />
-              <span>Guardar Cambios</span>
+              <FiCheck className="w-4 h-4" />
+              <span>Actualizar</span>
             </Button>
           ) : null
         }

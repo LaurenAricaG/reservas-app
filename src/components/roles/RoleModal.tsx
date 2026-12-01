@@ -202,7 +202,7 @@ export default function RoleModal({
               loading={loading}
             >
               <FiCheck className="w-4 h-4" />
-              <span>{isEditing ? "Guardar Permisos" : "Crear Rol"}</span>
+              <span>{isEditing ? "Actualizar" : "Guardar"}</span>
             </Button>
           </div>
         </div>

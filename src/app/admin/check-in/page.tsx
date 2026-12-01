@@ -215,6 +215,7 @@ export default async function CheckInPage(props: CheckInPageProps) {
         roomId: b.roomId,
         roomNumber: b.room.number,
         roomTypeName: b.room.roomType.name,
+        roomStatus: b.room.status,
         guestId: b.guestId,
         guestFullName: `${b.guest.firstName} ${b.guest.lastName}`,
         checkInDate: b.checkInDate.toISOString(),

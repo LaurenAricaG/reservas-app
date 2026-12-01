@@ -24,6 +24,7 @@ import {
   setRoomOutOfServiceAction,
   restoreRoomToServiceAction,
 } from "@/lib/room";
+import { markRoomCleanAction } from "@/lib/room/clean.actions";
 import { hasPermission } from "@/utils/permissions.utils";
 
 interface RoomsProps {
@@ -69,20 +70,17 @@ export default function Rooms({
   const [outOfServiceReason, setOutOfServiceReason] = useState("");
   const [isActionLoading, setIsActionLoading] = useState(false);
 
-  // Permisos granulares y retrocompatibles
-  const canCreate = hasPermission(
-    permissions,
-    ["rooms:create", "rooms:manage"],
-    userRole,
-  );
-  const canUpdate = hasPermission(
-    permissions,
-    ["rooms:update", "rooms:edit", "rooms:manage"],
-    userRole,
-  );
+  // Permisos granulares
+  const canCreate = hasPermission(permissions, ["rooms:create"], userRole);
+  const canUpdate = hasPermission(permissions, ["rooms:edit"], userRole);
   const canManageStatus = hasPermission(
     permissions,
-    ["rooms:update", "rooms:edit", "rooms:manage", "rooms:delete", "rooms:clean"],
+    ["rooms:delete"],
+    userRole,
+  );
+  const canClean = hasPermission(
+    permissions,
+    ["rooms:clean", "rooms:edit"],
     userRole,
   );
 
@@ -203,6 +201,22 @@ export default function Rooms({
     }
   };
 
+  const handleMarkClean = async (room: SerializedRoom) => {
+    try {
+      const res = await markRoomCleanAction(room.id);
+      if (res.success) {
+        toast.success(
+          res.message || `Habitación ${room.number} marcada como limpia.`,
+        );
+        router.refresh();
+      } else {
+        toast.error(res.message || "No se pudo marcar la habitación como limpia.");
+      }
+    } catch {
+      toast.error("Ocurrió un error al actualizar la habitación.");
+    }
+  };
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -303,9 +317,11 @@ export default function Rooms({
                   itemsPerPage={itemsPerPage}
                   canUpdate={canUpdate}
                   canManageStatus={canManageStatus}
+                  canClean={canClean}
                   onEdit={handleOpenEdit}
                   onSetOutOfService={handleOpenOutOfService}
                   onRestoreToService={handleOpenRestore}
+                  onMarkClean={handleMarkClean}
                 />
 
         {/* Pagination */}
@@ -340,8 +356,8 @@ export default function Rooms({
     onConfirm={handleConfirmOutOfService}
     title={`¿Poner la habitación "${targetRoom?.number}" fuera de servicio?`}
     description={`La habitación pasará a estado FUERA DE SERVICIO (Mantenimiento).\n\nNo estará disponible para nuevas reservas ni registros de check-in en recepción hasta que sea habilitada nuevamente.`}
-    confirmText="Sí, poner fuera de servicio"
-    cancelText="Conservar en servicio"
+    confirmText="Poner fuera de servicio"
+    cancelText="Cancelar"
     variant="danger"
     isLoading={isActionLoading}
   />

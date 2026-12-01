@@ -135,7 +135,7 @@ export default function DepositModal({
             disabled={!hasOpenCashShift}
           >
             <FiCheck className="w-4 h-4" />
-            <span>Registrar Pago</span>
+            <span>Guardar</span>
           </Button>
         </div>
       }

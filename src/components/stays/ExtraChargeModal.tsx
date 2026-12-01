@@ -170,7 +170,7 @@ export default function ExtraChargeModal({
             loading={loading}
           >
             <FiCheck className="w-4 h-4" />
-            <span>Cargar a Cuenta</span>
+            <span>Guardar</span>
           </Button>
         </div>
       }

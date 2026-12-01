@@ -7,6 +7,7 @@ import {
   FiUsers,
   FiHome,
   FiLayers,
+  FiCheckCircle,
 } from "react-icons/fi";
 import ErrorBoundary from "@/components/error/ErrorBoundary";
 import {
@@ -27,9 +28,11 @@ interface TableRoomsProps {
   itemsPerPage: number;
   canUpdate?: boolean;
   canManageStatus?: boolean;
+  canClean?: boolean;
   onEdit: (room: SerializedRoom) => void;
   onSetOutOfService: (room: SerializedRoom) => void;
   onRestoreToService: (room: SerializedRoom) => void;
+  onMarkClean?: (room: SerializedRoom) => void;
 }
 
 const STATUS_LABELS: Record<RoomStatus, { label: string; variant: any }> = {
@@ -46,11 +49,13 @@ export default function TableRooms({
   itemsPerPage,
   canUpdate = true,
   canManageStatus = true,
+  canClean = false,
   onEdit,
   onSetOutOfService,
   onRestoreToService,
+  onMarkClean,
 }: TableRoomsProps) {
-  const showActions = canUpdate || canManageStatus;
+  const showActions = canUpdate || canManageStatus || canClean;
 
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Habitaciones">
@@ -86,6 +91,7 @@ export default function TableRooms({
               };
               const isMaintenance = room.status === "MAINTENANCE";
               const isOccupied = room.status === "OCCUPIED";
+              const isCleaning = room.status === "CLEANING";
 
               return (
                 <TableRow key={room.id}>
@@ -154,6 +160,16 @@ export default function TableRooms({
                   {showActions && (
                     <TableCell className="text-center">
                       <div className="flex items-center justify-center gap-1.5">
+                        {/* Marcar como Limpia / Disponible (si está En Limpieza) */}
+                        {canClean && isCleaning && onMarkClean && (
+                          <ButtonIcon
+                            onClick={() => onMarkClean(room)}
+                            variant="success"
+                            icon={FiCheckCircle}
+                            title={`Marcar habitación "${room.number}" como limpia y disponible`}
+                          />
+                        )}
+
                         {/* Editar (solo Disponible o Fuera de servicio) */}
                         {canUpdate && (
                           <ButtonIcon

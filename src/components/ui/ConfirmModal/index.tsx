@@ -42,7 +42,7 @@ export default function ConfirmModal({
       title={title}
       size="sm"
       footer={
-        <>
+        <div className="flex flex-wrap items-center justify-end gap-2.5 w-full">
           <Button
             variant="secondary"
             size="md"
@@ -61,7 +61,7 @@ export default function ConfirmModal({
           >
             {confirmText}
           </Button>
-        </>
+        </div>
       }
     >
       <p className="text-text-secondary text-xs sm:text-sm leading-relaxed whitespace-pre-line">

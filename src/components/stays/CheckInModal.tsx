@@ -127,13 +127,25 @@ export default function CheckInModal({
     [pendingBookings.length],
   );
 
+  const BLOCKED_ROOM_STATUS_LABEL: Record<string, string> = {
+    OCCUPIED: "Ocupada",
+    CLEANING: "En limpieza",
+    MAINTENANCE: "Fuera de servicio",
+  };
+
   const bookingOptions: SelectOption[] = useMemo(
     () =>
-      pendingBookings.map((b) => ({
-        value: String(b.id),
-        label: `${b.code} — ${b.guestFullName}`,
-        description: `Hab. ${b.roomNumber} (${b.roomTypeName}) · Total S/ ${b.totalPrice.toFixed(2)} · Adelanto S/ ${b.depositPaid.toFixed(2)}`,
-      })),
+      pendingBookings.map((b) => {
+        const blockedLabel =
+          b.roomStatus !== "AVAILABLE" && b.roomStatus !== "RESERVED"
+            ? BLOCKED_ROOM_STATUS_LABEL[b.roomStatus] || b.roomStatus
+            : null;
+        return {
+          value: String(b.id),
+          label: `${b.code} — ${b.guestFullName}`,
+          description: `Hab. ${b.roomNumber} (${b.roomTypeName})${blockedLabel ? ` · [${blockedLabel}]` : ""} · Total S/ ${b.totalPrice.toFixed(2)} · Adelanto S/ ${b.depositPaid.toFixed(2)}`,
+        };
+      }),
     [pendingBookings],
   );
 
@@ -145,6 +157,18 @@ export default function CheckInModal({
     [entryType, pendingBookings, bookingId],
   );
 
+  const isBookingRoomBlocked =
+    entryType === "BOOKING" &&
+    Boolean(selectedBooking) &&
+    selectedBooking!.roomStatus !== "AVAILABLE" &&
+    selectedBooking!.roomStatus !== "RESERVED";
+
+  const blockedRoomStatusText =
+    selectedBooking && isBookingRoomBlocked
+      ? BLOCKED_ROOM_STATUS_LABEL[selectedBooking.roomStatus] ||
+        selectedBooking.roomStatus
+      : null;
+
   const guestOptions: SelectOption[] = useMemo(
     () =>
       guests.map((g) => ({
@@ -155,15 +179,29 @@ export default function CheckInModal({
     [guests],
   );
 
-  const roomOptions: SelectOption[] = useMemo(
-    () =>
-      rooms.map((r) => ({
-        value: String(r.id),
-        label: `Hab. ${r.number} — ${r.roomTypeName}`,
-        description: `${r.floorName} · Noche S/ ${r.basePrice.toFixed(2)}${r.hourlyPrice ? ` · Hora S/ ${r.hourlyPrice.toFixed(2)}` : ""} · Máx. ${r.maxGuests}`,
-      })),
-    [rooms],
-  );
+  const roomOptions: SelectOption[] = useMemo(() => {
+    const baseOptions = rooms.map((r) => ({
+      value: String(r.id),
+      label: `Hab. ${r.number} — ${r.roomTypeName}`,
+      description: `${r.floorName} · Noche S/ ${r.basePrice.toFixed(2)}${r.hourlyPrice ? ` · Hora S/ ${r.hourlyPrice.toFixed(2)}` : ""} · Máx. ${r.maxGuests}`,
+    }));
+
+    if (
+      selectedBooking &&
+      !rooms.some((r) => r.id === selectedBooking.roomId)
+    ) {
+      const statusSuffix = blockedRoomStatusText
+        ? ` (${blockedRoomStatusText})`
+        : "";
+      baseOptions.push({
+        value: String(selectedBooking.roomId),
+        label: `Hab. ${selectedBooking.roomNumber} — ${selectedBooking.roomTypeName}${statusSuffix}`,
+        description: "No disponible actualmente",
+      });
+    }
+
+    return baseOptions;
+  }, [rooms, selectedBooking, blockedRoomStatusText]);
 
   const selectedRoom = useMemo(
     () => rooms.find((r) => String(r.id) === roomId) ?? null,
@@ -280,6 +318,10 @@ export default function CheckInModal({
     e.preventDefault();
     setServerError(null);
 
+    if (isBookingRoomBlocked) {
+      return;
+    }
+
     const resolvedExpectedCheckOut =
       stayMode === "HOURLY" ? hourlyEnd.iso : expectedOutDate;
 
@@ -366,9 +408,10 @@ export default function CheckInModal({
             form="checkin-form"
             variant="primary"
             loading={loading}
+            disabled={isBookingRoomBlocked}
           >
             <FiCheck className="w-4 h-4" />
-            <span>Confirmar Check-In</span>
+            <span>Registrar Check-In</span>
           </Button>
         </div>
       }
@@ -556,10 +599,34 @@ export default function CheckInModal({
                 </p>
               </div>
             </div>
+
+            {isBookingRoomBlocked && selectedBooking && (
+              <div className="p-3.5 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-start gap-2.5">
+                <FiAlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p className="font-bold">
+                    No se puede realizar el Check-In de esta reserva
+                  </p>
+                  <p>
+                    La habitación{" "}
+                    <strong>Hab. {selectedBooking.roomNumber}</strong> se
+                    encuentra actualmente{" "}
+                    <strong>{blockedRoomStatusText}</strong>.{" "}
+                    {selectedBooking.roomStatus === "OCCUPIED"
+                      ? "Debes finalizar primero el Check-Out de la estadía activa."
+                      : selectedBooking.roomStatus === "CLEANING"
+                        ? "Primero debe marcarse como limpia y disponible."
+                        : "Debes habilitar la habitación antes de ingresar al huésped."}
+                  </p>
+                </div>
+              </div>
+            )}
           </>
         )}
 
-        {/* Salida estimada, Garantía y Descuento */}
+        {!isBookingRoomBlocked && (
+          <>
+            {/* Salida estimada, Garantía y Descuento */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
           {stayMode === "NIGHTLY" ? (
             <div>
@@ -791,6 +858,8 @@ export default function CheckInModal({
             className="mt-1"
           />
         </div>
+          </>
+        )}
       </form>
     </Modal>
   );

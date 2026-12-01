@@ -198,7 +198,8 @@ export default function RoomTypeModal({
             disabled={loading}
             className="shadow-2xs font-semibold"
           >
-            {isEditing ? "Actualizar" : "Guardar"}
+            <FiCheck className="w-4 h-4" />
+            <span>{isEditing ? "Actualizar" : "Guardar"}</span>
           </Button>
         </>
       }

@@ -156,7 +156,7 @@ export default function ExtendStayModal({
             loading={loading}
           >
             <FiCheck className="w-4 h-4" />
-            <span>Confirmar Extensión</span>
+            <span>Actualizar</span>
           </Button>
         </div>
       }
