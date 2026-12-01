@@ -27,9 +27,9 @@ interface HeaderProps {
 export default function Header({
   collapsed,
   onToggle,
-  userName = "Lauren Arica",
-  userEmail = "admin@hotelparty.com",
-  userRole = "Administrador",
+  userName = "Usuario",
+  userEmail = "",
+  userRole = "",
 }: HeaderProps) {
   const [greeting, setGreeting] = useState("¡Hola!");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -201,7 +201,7 @@ export default function Header({
                 />
               </div>
               <span className="text-[10px] font-medium text-text-secondary capitalize">
-                {userRole || "Administrador"}
+                {userRole || "Sin rol"}
               </span>
             </div>
           </button>

@@ -27,7 +27,7 @@ export async function createRoomTypeAction(
     if (
       !hasPermission(
         permissions,
-        ["rooms:create", "rooms:manage"],
+        ["room_types:create"],
         session?.user?.role,
       )
     ) {
@@ -140,7 +140,7 @@ export async function updateRoomTypeAction(
     if (
       !hasPermission(
         permissions,
-        ["rooms:update", "rooms:edit", "rooms:manage"],
+        ["room_types:edit"],
         session?.user?.role,
       )
     ) {
@@ -308,7 +308,7 @@ export async function deactivateRoomTypeAction(
     if (
       !hasPermission(
         permissions,
-        ["rooms:delete", "rooms:manage"],
+        ["room_types:delete"],
         session?.user?.role,
       )
     ) {
@@ -387,7 +387,7 @@ export async function restoreRoomTypeAction(
     if (
       !hasPermission(
         permissions,
-        ["rooms:update", "rooms:edit", "rooms:manage"],
+        ["room_types:edit"],
         session?.user?.role,
       )
     ) {

@@ -12,11 +12,16 @@ export default async function RoomTypesPage(props: RoomTypesPageProps) {
   const session = await auth();
   const permissions = session?.user?.permissions ?? [];
 
-  // Validar permisos de acceso al módulo (granular o maestro)
+  // Validar permisos de acceso al módulo
   if (
     !hasPermission(
       permissions,
-      ["rooms:read", "rooms:manage"],
+      [
+        "room_types:read",
+        "room_types:create",
+        "room_types:edit",
+        "room_types:delete",
+      ],
       session?.user?.role,
     )
   ) {

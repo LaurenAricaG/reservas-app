@@ -41,6 +41,8 @@ export default function TableRoomTypes({
   onDeactivate,
   onRestore,
 }: TableRoomTypesProps) {
+  const showActions = canUpdate || canDelete;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Tipos de Habitación">
       <Table>
@@ -54,14 +56,16 @@ export default function TableRoomTypes({
             <TableHead className="text-left">Comodidades</TableHead>
             <TableHead className="text-center w-28">Cuartos</TableHead>
             <TableHead className="text-center w-28">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
           {roomTypes.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={9}
+                colSpan={showActions ? 9 : 8}
                 className="text-center py-10 text-text-tertiary"
               >
                 No se encontraron tipos de habitación registrados.
@@ -164,39 +168,41 @@ export default function TableRoomTypes({
                   </TableCell>
 
                   {/* Acciones */}
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      {/* Editar */}
-                      {canUpdate && (
-                        <ButtonIcon
-                          onClick={() => onEdit(roomType)}
-                          variant="warning"
-                          icon={FiEdit2}
-                          title={`Editar tipo "${roomType.name}" (ID #${roomType.id})`}
-                        />
-                      )}
+                  {showActions && (
+                    <TableCell className="text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        {/* Editar */}
+                        {canUpdate && (
+                          <ButtonIcon
+                            onClick={() => onEdit(roomType)}
+                            variant="warning"
+                            icon={FiEdit2}
+                            title={`Editar tipo "${roomType.name}" (ID #${roomType.id})`}
+                          />
+                        )}
 
-                      {/* Dar de baja (si está activo) */}
-                      {canDelete && isActive && (
-                        <ButtonIcon
-                          onClick={() => onDeactivate(roomType)}
-                          variant="danger"
-                          icon={FiTrash2}
-                          title={`Dar de baja a "${roomType.name}" (ID #${roomType.id})`}
-                        />
-                      )}
+                        {/* Dar de baja (si está activo) */}
+                        {canDelete && isActive && (
+                          <ButtonIcon
+                            onClick={() => onDeactivate(roomType)}
+                            variant="danger"
+                            icon={FiTrash2}
+                            title={`Dar de baja a "${roomType.name}" (ID #${roomType.id})`}
+                          />
+                        )}
 
-                      {/* Restaurar (si está inactivo) */}
-                      {canUpdate && !isActive && (
-                        <ButtonIcon
-                          onClick={() => onRestore(roomType)}
-                          variant="success"
-                          icon={FiRefreshCw}
-                          title={`Restaurar tipo "${roomType.name}" (ID #${roomType.id})`}
-                        />
-                      )}
-                    </div>
-                  </TableCell>
+                        {/* Restaurar (si está inactivo) */}
+                        {canUpdate && !isActive && (
+                          <ButtonIcon
+                            onClick={() => onRestore(roomType)}
+                            variant="success"
+                            icon={FiRefreshCw}
+                            title={`Restaurar tipo "${roomType.name}" (ID #${roomType.id})`}
+                          />
+                        )}
+                      </div>
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })

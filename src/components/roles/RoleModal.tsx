@@ -8,6 +8,23 @@ import { createRoleSchema, updateRoleSchema } from "@/lib/user/schema";
 import { createRoleAction, updateRoleAction } from "@/lib/user/actions";
 import type { SerializedPermission, SerializedRole } from "@/types/users";
 
+const MODULE_LABELS: Record<string, string> = {
+  auditoria: "Auditoría / Logs",
+  caja: "Caja",
+  categorias: "Categorías",
+  configuracion: "Configuración",
+  estadias: "Estadías (Check-In / Out)",
+  habitaciones: "Habitaciones",
+  huespedes: "Huéspedes",
+  pisos: "Pisos",
+  productos: "Productos",
+  reportes: "Reportes",
+  reservas: "Reservas",
+  roles: "Roles y Permisos",
+  tipos_habitacion: "Tipos de Habitación",
+  usuarios: "Usuarios",
+};
+
 interface RoleModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -274,7 +291,8 @@ export default function RoleModal({
                 >
                   <div className="flex items-center justify-between border-b border-border-soft pb-1.5">
                     <span className="text-xs font-bold uppercase tracking-wider text-text-primary">
-                      {moduleName}
+                      {MODULE_LABELS[moduleName] ||
+                        moduleName.replace(/_/g, " ")}
                     </span>
                     <button
                       type="button"

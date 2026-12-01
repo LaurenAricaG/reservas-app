@@ -61,13 +61,36 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
           try {
             const dbUser = await prisma.user.findUnique({
               where: { id: Number(updatedToken.id) },
-              select: { passwordHash: true, deletedAt: true },
+              select: {
+                name: true,
+                email: true,
+                username: true,
+                isActive: true,
+                passwordHash: true,
+                deletedAt: true,
+                role: {
+                  select: {
+                    name: true,
+                    isActive: true,
+                    permissions: {
+                      select: {
+                        permission: { select: { code: true } },
+                      },
+                    },
+                  },
+                },
+              },
             });
 
-            // Si el usuario fue eliminado, suspendido, o no existe
-            if (!dbUser || dbUser.deletedAt) {
+            // Si el usuario o su rol fueron eliminados/desactivados, invalidar sesión
+            if (
+              !dbUser ||
+              dbUser.deletedAt ||
+              !dbUser.isActive ||
+              !dbUser.role.isActive
+            ) {
               console.log(
-                `Sesión invalidada para usuario ID ${updatedToken.id}: Usuario inactivo o eliminado.`,
+                `Sesión invalidada para usuario ID ${updatedToken.id}: Usuario o rol inactivo o eliminado.`,
               );
               return null;
             }
@@ -83,6 +106,15 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
               );
               return null; // Devuelve null para forzar logout
             }
+
+            // Sincronizar datos del usuario, rol y permisos actualizados desde BD
+            updatedToken.name = dbUser.name;
+            updatedToken.email = dbUser.email;
+            updatedToken.username = dbUser.username;
+            updatedToken.role = dbUser.role.name;
+            updatedToken.permissions = dbUser.role.permissions.map(
+              (rp) => rp.permission.code,
+            );
           } catch (error) {
             console.error(
               "Error en validación en caliente de credenciales:",

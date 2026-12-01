@@ -42,6 +42,8 @@ export default function TableRoles({
   onDeactivate,
   onRestore,
 }: TableRolesProps) {
+  const showActions = canManage;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Roles y Permisos">
       <Table>
@@ -52,7 +54,9 @@ export default function TableRoles({
             <TableHead className="text-center w-44">Permisos</TableHead>
             <TableHead className="text-center w-36">Usuarios</TableHead>
             <TableHead className="text-center w-28">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
 
@@ -111,41 +115,43 @@ export default function TableRoles({
                   </Badge>
                 </TableCell>
 
-                <TableCell className="text-center">
-                  <div className="flex items-center justify-center gap-1.5">
-                    {canManage && (
-                      <ButtonIcon
-                        onClick={() => onEdit(role)}
-                        variant="warning"
-                        icon={FiEdit2}
-                        title={`Editar rol y permisos de "${role.name}"`}
-                      />
-                    )}
+                {showActions && (
+                  <TableCell className="text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      {canManage && (
+                        <ButtonIcon
+                          onClick={() => onEdit(role)}
+                          variant="warning"
+                          icon={FiEdit2}
+                          title={`Editar rol y permisos de "${role.name}"`}
+                        />
+                      )}
 
-                    {canManage && role.isActive && (
-                      <ButtonIcon
-                        onClick={() => onDeactivate(role)}
-                        variant="danger"
-                        icon={FiSlash}
-                        disabled={isSystemAdmin}
-                        title={
-                          isSystemAdmin
-                            ? "El rol ADMIN no se puede desactivar"
-                            : `Desactivar rol "${role.name}"`
-                        }
-                      />
-                    )}
+                      {canManage && role.isActive && (
+                        <ButtonIcon
+                          onClick={() => onDeactivate(role)}
+                          variant="danger"
+                          icon={FiSlash}
+                          disabled={isSystemAdmin}
+                          title={
+                            isSystemAdmin
+                              ? "El rol ADMIN no se puede desactivar"
+                              : `Desactivar rol "${role.name}"`
+                          }
+                        />
+                      )}
 
-                    {canManage && !role.isActive && (
-                      <ButtonIcon
-                        onClick={() => onRestore(role)}
-                        variant="success"
-                        icon={FiCheckCircle}
-                        title={`Habilitar rol "${role.name}"`}
-                      />
-                    )}
-                  </div>
-                </TableCell>
+                      {canManage && !role.isActive && (
+                        <ButtonIcon
+                          onClick={() => onRestore(role)}
+                          variant="success"
+                          icon={FiCheckCircle}
+                          title={`Habilitar rol "${role.name}"`}
+                        />
+                      )}
+                    </div>
+                  </TableCell>
+                )}
               </TableRow>
             );
           })}

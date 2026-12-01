@@ -76,6 +76,8 @@ export default function TableGuests({
   onDeactivate,
   onRestore,
 }: TableGuestsProps) {
+  const showActions = canUpdate || canDelete;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Huéspedes">
       <Table>
@@ -88,7 +90,9 @@ export default function TableGuests({
             <TableHead className="text-left w-44">Procedencia</TableHead>
             <TableHead className="text-center w-28">Historial</TableHead>
             <TableHead className="text-center w-28">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
 
@@ -213,39 +217,41 @@ export default function TableGuests({
                 </TableCell>
 
                 {/* Acciones */}
-                <TableCell className="text-center">
-                  <div className="flex items-center justify-center gap-1.5">
-                    {/* Editar */}
-                    {canUpdate && (
-                      <ButtonIcon
-                        onClick={() => onEdit(guest)}
-                        variant="warning"
-                        icon={FiEdit2}
-                        title={`Editar datos de "${guest.fullName}"`}
-                      />
-                    )}
+                {showActions && (
+                  <TableCell className="text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      {/* Editar */}
+                      {canUpdate && (
+                        <ButtonIcon
+                          onClick={() => onEdit(guest)}
+                          variant="warning"
+                          icon={FiEdit2}
+                          title={`Editar datos de "${guest.fullName}"`}
+                        />
+                      )}
 
-                    {/* Desactivar (si está activo) */}
-                    {canDelete && guest.isActive && (
-                      <ButtonIcon
-                        onClick={() => onDeactivate(guest)}
-                        variant="danger"
-                        icon={FiSlash}
-                        title={`Dar de baja al huésped "${guest.fullName}"`}
-                      />
-                    )}
+                      {/* Desactivar (si está activo) */}
+                      {canDelete && guest.isActive && (
+                        <ButtonIcon
+                          onClick={() => onDeactivate(guest)}
+                          variant="danger"
+                          icon={FiSlash}
+                          title={`Dar de baja al huésped "${guest.fullName}"`}
+                        />
+                      )}
 
-                    {/* Habilitar / Restaurar (si está inactivo) */}
-                    {canUpdate && !guest.isActive && (
-                      <ButtonIcon
-                        onClick={() => onRestore(guest)}
-                        variant="success"
-                        icon={FiCheckCircle}
-                        title={`Habilitar al huésped "${guest.fullName}"`}
-                      />
-                    )}
-                  </div>
-                </TableCell>
+                      {/* Habilitar / Restaurar (si está inactivo) */}
+                      {canUpdate && !guest.isActive && (
+                        <ButtonIcon
+                          onClick={() => onRestore(guest)}
+                          variant="success"
+                          icon={FiCheckCircle}
+                          title={`Habilitar al huésped "${guest.fullName}"`}
+                        />
+                      )}
+                    </div>
+                  </TableCell>
+                )}
               </TableRow>
             );
           })}

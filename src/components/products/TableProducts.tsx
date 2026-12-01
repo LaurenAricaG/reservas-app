@@ -42,6 +42,8 @@ export default function TableProducts({
   onDeactivate,
   onRestore,
 }: TableProductsProps) {
+  const showActions = canUpdate || canDelete;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Productos">
       <Table>
@@ -53,7 +55,9 @@ export default function TableProducts({
             <TableHead className="text-right w-32">Precio</TableHead>
             <TableHead className="text-center w-36">Stock</TableHead>
             <TableHead className="text-center w-28">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
 
@@ -138,39 +142,41 @@ export default function TableProducts({
                 </TableCell>
 
                 {/* Acciones */}
-                <TableCell className="text-center">
-                  <div className="flex items-center justify-center gap-1.5">
-                    {/* Editar */}
-                    {canUpdate && (
-                      <ButtonIcon
-                        onClick={() => onEdit(product)}
-                        variant="warning"
-                        icon={FiEdit2}
-                        title={`Editar producto "${product.name}" (ID #${product.id})`}
-                      />
-                    )}
+                {showActions && (
+                  <TableCell className="text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      {/* Editar */}
+                      {canUpdate && (
+                        <ButtonIcon
+                          onClick={() => onEdit(product)}
+                          variant="warning"
+                          icon={FiEdit2}
+                          title={`Editar producto "${product.name}" (ID #${product.id})`}
+                        />
+                      )}
 
-                    {/* Desactivar (si está activo) */}
-                    {canDelete && product.isActive && (
-                      <ButtonIcon
-                        onClick={() => onDeactivate(product)}
-                        variant="danger"
-                        icon={FiSlash}
-                        title={`Dar de baja al producto "${product.name}"`}
-                      />
-                    )}
+                      {/* Desactivar (si está activo) */}
+                      {canDelete && product.isActive && (
+                        <ButtonIcon
+                          onClick={() => onDeactivate(product)}
+                          variant="danger"
+                          icon={FiSlash}
+                          title={`Dar de baja al producto "${product.name}"`}
+                        />
+                      )}
 
-                    {/* Habilitar / Restaurar (si está inactivo) */}
-                    {canUpdate && !product.isActive && (
-                      <ButtonIcon
-                        onClick={() => onRestore(product)}
-                        variant="success"
-                        icon={FiCheckCircle}
-                        title={`Restaurar producto "${product.name}"`}
-                      />
-                    )}
-                  </div>
-                </TableCell>
+                      {/* Habilitar / Restaurar (si está inactivo) */}
+                      {canUpdate && !product.isActive && (
+                        <ButtonIcon
+                          onClick={() => onRestore(product)}
+                          variant="success"
+                          icon={FiCheckCircle}
+                          title={`Restaurar producto "${product.name}"`}
+                        />
+                      )}
+                    </div>
+                  </TableCell>
+                )}
               </TableRow>
             );
           })}

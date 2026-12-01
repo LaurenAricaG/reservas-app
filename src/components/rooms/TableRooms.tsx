@@ -50,6 +50,8 @@ export default function TableRooms({
   onSetOutOfService,
   onRestoreToService,
 }: TableRoomsProps) {
+  const showActions = canUpdate || canManageStatus;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Habitaciones">
       <Table>
@@ -61,14 +63,16 @@ export default function TableRooms({
             <TableHead className="text-left">Tipo de Habitación</TableHead>
             <TableHead className="text-center w-28">Aforo</TableHead>
             <TableHead className="text-center w-40">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
           {rooms.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={7}
+                colSpan={showActions ? 7 : 6}
                 className="text-center py-10 text-text-tertiary"
               >
                 No se encontraron habitaciones registradas.
@@ -147,53 +151,55 @@ export default function TableRooms({
                   </TableCell>
 
                   {/* Acciones */}
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      {/* Editar (solo Disponible o Fuera de servicio) */}
-                      {canUpdate && (
-                        <ButtonIcon
-                          onClick={() => onEdit(room)}
-                          variant="warning"
-                          icon={FiEdit2}
-                          disabled={
-                            room.status !== "AVAILABLE" &&
-                            room.status !== "MAINTENANCE"
-                          }
-                          title={
-                            room.status !== "AVAILABLE" &&
-                            room.status !== "MAINTENANCE"
-                              ? "Solo se pueden editar habitaciones Disponibles o Fuera de servicio"
-                              : `Editar habitación "${room.number}" (ID #${room.id})`
-                          }
-                        />
-                      )}
+                  {showActions && (
+                    <TableCell className="text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        {/* Editar (solo Disponible o Fuera de servicio) */}
+                        {canUpdate && (
+                          <ButtonIcon
+                            onClick={() => onEdit(room)}
+                            variant="warning"
+                            icon={FiEdit2}
+                            disabled={
+                              room.status !== "AVAILABLE" &&
+                              room.status !== "MAINTENANCE"
+                            }
+                            title={
+                              room.status !== "AVAILABLE" &&
+                              room.status !== "MAINTENANCE"
+                                ? "Solo se pueden editar habitaciones Disponibles o Fuera de servicio"
+                                : `Editar habitación "${room.number}" (ID #${room.id})`
+                            }
+                          />
+                        )}
 
-                      {/* Poner Fuera de Servicio (si no está ya en mantenimiento) */}
-                      {canManageStatus && !isMaintenance && (
-                        <ButtonIcon
-                          onClick={() => onSetOutOfService(room)}
-                          variant="danger"
-                          icon={FiTool}
-                          disabled={isOccupied}
-                          title={
-                            isOccupied
-                              ? "No se puede dar de baja mientras esté ocupada"
-                              : `Poner habitación "${room.number}" fuera de servicio (Mantenimiento)`
-                          }
-                        />
-                      )}
+                        {/* Poner Fuera de Servicio (si no está ya en mantenimiento) */}
+                        {canManageStatus && !isMaintenance && (
+                          <ButtonIcon
+                            onClick={() => onSetOutOfService(room)}
+                            variant="danger"
+                            icon={FiTool}
+                            disabled={isOccupied}
+                            title={
+                              isOccupied
+                                ? "No se puede dar de baja mientras esté ocupada"
+                                : `Poner habitación "${room.number}" fuera de servicio (Mantenimiento)`
+                            }
+                          />
+                        )}
 
-                      {/* Habilitar / Poner en Servicio (si está en mantenimiento) */}
-                      {canManageStatus && isMaintenance && (
-                        <ButtonIcon
-                          onClick={() => onRestoreToService(room)}
-                          variant="success"
-                          icon={FiRefreshCw}
-                          title={`Habilitar habitación "${room.number}" (Disponible)`}
-                        />
-                      )}
-                    </div>
-                  </TableCell>
+                        {/* Habilitar / Poner en Servicio (si está en mantenimiento) */}
+                        {canManageStatus && isMaintenance && (
+                          <ButtonIcon
+                            onClick={() => onRestoreToService(room)}
+                            variant="success"
+                            icon={FiRefreshCw}
+                            title={`Habilitar habitación "${room.number}" (Disponible)`}
+                          />
+                        )}
+                      </div>
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })

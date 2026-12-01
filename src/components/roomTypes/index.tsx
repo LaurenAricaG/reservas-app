@@ -62,20 +62,20 @@ export default function RoomTypes({
     useState<SerializedRoomType | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
 
-  // Permisos granulares y retrocompatibles
+  // Permisos granulares del módulo de Tipos de Habitación
   const canCreate = hasPermission(
     permissions,
-    ["rooms:create", "rooms:manage"],
+    ["room_types:create"],
     userRole,
   );
   const canUpdate = hasPermission(
     permissions,
-    ["rooms:update", "rooms:edit", "rooms:manage"],
+    ["room_types:edit"],
     userRole,
   );
   const canDelete = hasPermission(
     permissions,
-    ["rooms:delete", "rooms:manage"],
+    ["room_types:delete"],
     userRole,
   );
 

@@ -90,10 +90,16 @@ async function main() {
     { code: "floors:edit", name: "Editar pisos", module: "pisos" },
     { code: "floors:delete", name: "Desactivar / restaurar pisos", module: "pisos" },
 
-    // Habitaciones y Tipos de Habitación
-    { code: "rooms:read", name: "Ver rack, habitaciones y tipos", module: "habitaciones" },
-    { code: "rooms:create", name: "Crear habitaciones y tipos", module: "habitaciones" },
-    { code: "rooms:edit", name: "Editar habitaciones y tipos", module: "habitaciones" },
+    // Tipos de Habitación
+    { code: "room_types:read", name: "Ver tipos de habitación", module: "tipos_habitacion" },
+    { code: "room_types:create", name: "Crear tipos de habitación", module: "tipos_habitacion" },
+    { code: "room_types:edit", name: "Editar tipos de habitación", module: "tipos_habitacion" },
+    { code: "room_types:delete", name: "Desactivar / restaurar tipos de habitación", module: "tipos_habitacion" },
+
+    // Habitaciones
+    { code: "rooms:read", name: "Ver rack y habitaciones", module: "habitaciones" },
+    { code: "rooms:create", name: "Crear habitaciones", module: "habitaciones" },
+    { code: "rooms:edit", name: "Editar habitaciones", module: "habitaciones" },
     { code: "rooms:delete", name: "Poner fuera de servicio / restaurar", module: "habitaciones" },
     { code: "rooms:clean", name: "Marcar habitación como limpia", module: "habitaciones" },
 

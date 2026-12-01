@@ -14,7 +14,9 @@ export async function verifyUserCredentials(
     const user = await prisma.user.findFirst({
       where: {
         OR: [{ email: usernameOrEmail }, { username: usernameOrEmail }],
+        isActive: true,
         deletedAt: null,
+        role: { isActive: true },
       },
       include: {
         role: {

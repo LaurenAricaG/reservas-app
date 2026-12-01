@@ -41,6 +41,8 @@ export default function TableFloors({
   onDeactivate,
   onRestore,
 }: TableFloorsProps) {
+  const showActions = canUpdate || canDelete;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Pisos">
       <Table>
@@ -51,7 +53,9 @@ export default function TableFloors({
             <TableHead className="text-left">Nombre del Piso</TableHead>
             <TableHead className="text-left w-64">Habitaciones</TableHead>
             <TableHead className="text-center w-32">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
 
@@ -128,44 +132,46 @@ export default function TableFloors({
                 </TableCell>
 
                 {/* Acciones */}
-                <TableCell className="text-center">
-                  <div className="flex items-center justify-center gap-1.5">
-                    {/* Editar */}
-                    {canUpdate && (
-                      <ButtonIcon
-                        onClick={() => onEdit(floor)}
-                        variant="warning"
-                        icon={FiEdit2}
-                        title={`Editar piso "${floor.name}" (ID #${floor.id})`}
-                      />
-                    )}
+                {showActions && (
+                  <TableCell className="text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      {/* Editar */}
+                      {canUpdate && (
+                        <ButtonIcon
+                          onClick={() => onEdit(floor)}
+                          variant="warning"
+                          icon={FiEdit2}
+                          title={`Editar piso "${floor.name}" (ID #${floor.id})`}
+                        />
+                      )}
 
-                    {/* Desactivar (si está activo) */}
-                    {canDelete && floor.isActive && (
-                      <ButtonIcon
-                        onClick={() => onDeactivate(floor)}
-                        variant="danger"
-                        icon={FiSlash}
-                        disabled={hasBusyRooms}
-                        title={
-                          hasBusyRooms
-                            ? `No se puede desactivar: tiene habitaciones ocupadas (${floor.occupiedRooms}) o reservadas (${floor.reservedRooms})`
-                            : `Desactivar piso "${floor.name}" (las habitaciones pasarán a Fuera de Servicio)`
-                        }
-                      />
-                    )}
+                      {/* Desactivar (si está activo) */}
+                      {canDelete && floor.isActive && (
+                        <ButtonIcon
+                          onClick={() => onDeactivate(floor)}
+                          variant="danger"
+                          icon={FiSlash}
+                          disabled={hasBusyRooms}
+                          title={
+                            hasBusyRooms
+                              ? `No se puede desactivar: tiene habitaciones ocupadas (${floor.occupiedRooms}) o reservadas (${floor.reservedRooms})`
+                              : `Desactivar piso "${floor.name}" (las habitaciones pasarán a Fuera de Servicio)`
+                          }
+                        />
+                      )}
 
-                    {/* Habilitar / Restaurar (si está inactivo) */}
-                    {canUpdate && !floor.isActive && (
-                      <ButtonIcon
-                        onClick={() => onRestore(floor)}
-                        variant="success"
-                        icon={FiCheckCircle}
-                        title={`Habilitar piso "${floor.name}" (las habitaciones volverán a estar Disponibles)`}
-                      />
-                    )}
-                  </div>
-                </TableCell>
+                      {/* Habilitar / Restaurar (si está inactivo) */}
+                      {canUpdate && !floor.isActive && (
+                        <ButtonIcon
+                          onClick={() => onRestore(floor)}
+                          variant="success"
+                          icon={FiCheckCircle}
+                          title={`Habilitar piso "${floor.name}" (las habitaciones volverán a estar Disponibles)`}
+                        />
+                      )}
+                    </div>
+                  </TableCell>
+                )}
               </TableRow>
             );
           })}

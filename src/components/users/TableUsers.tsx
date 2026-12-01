@@ -41,6 +41,8 @@ export default function TableUsers({
   onDeactivate,
   onRestore,
 }: TableUsersProps) {
+  const showActions = canManage;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Usuarios">
       <Table>
@@ -51,7 +53,9 @@ export default function TableUsers({
             <TableHead className="text-left">Correo</TableHead>
             <TableHead className="text-left w-44">Rol</TableHead>
             <TableHead className="text-center w-28">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
 
@@ -116,41 +120,43 @@ export default function TableUsers({
                   </Badge>
                 </TableCell>
 
-                <TableCell className="text-center">
-                  <div className="flex items-center justify-center gap-1.5">
-                    {canManage && (
-                      <ButtonIcon
-                        onClick={() => onEdit(user)}
-                        variant="warning"
-                        icon={FiEdit2}
-                        title={`Editar usuario "${user.name}"`}
-                      />
-                    )}
+                {showActions && (
+                  <TableCell className="text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      {canManage && (
+                        <ButtonIcon
+                          onClick={() => onEdit(user)}
+                          variant="warning"
+                          icon={FiEdit2}
+                          title={`Editar usuario "${user.name}"`}
+                        />
+                      )}
 
-                    {canManage && user.isActive && (
-                      <ButtonIcon
-                        onClick={() => onDeactivate(user)}
-                        variant="danger"
-                        icon={FiSlash}
-                        disabled={isSelf}
-                        title={
-                          isSelf
-                            ? "No puedes desactivar tu propia cuenta"
-                            : `Desactivar usuario "${user.name}"`
-                        }
-                      />
-                    )}
+                      {canManage && user.isActive && (
+                        <ButtonIcon
+                          onClick={() => onDeactivate(user)}
+                          variant="danger"
+                          icon={FiSlash}
+                          disabled={isSelf}
+                          title={
+                            isSelf
+                              ? "No puedes desactivar tu propia cuenta"
+                              : `Desactivar usuario "${user.name}"`
+                          }
+                        />
+                      )}
 
-                    {canManage && !user.isActive && (
-                      <ButtonIcon
-                        onClick={() => onRestore(user)}
-                        variant="success"
-                        icon={FiCheckCircle}
-                        title={`Habilitar usuario "${user.name}"`}
-                      />
-                    )}
-                  </div>
-                </TableCell>
+                      {canManage && !user.isActive && (
+                        <ButtonIcon
+                          onClick={() => onRestore(user)}
+                          variant="success"
+                          icon={FiCheckCircle}
+                          title={`Habilitar usuario "${user.name}"`}
+                        />
+                      )}
+                    </div>
+                  </TableCell>
+                )}
               </TableRow>
             );
           })}

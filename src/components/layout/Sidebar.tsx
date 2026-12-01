@@ -74,37 +74,47 @@ export default function Sidebar({
           label: "Rack de Habitaciones",
           href: "/admin",
           icon: FiGrid,
-          permission: "rooms:read",
+          permission: ["rooms:read", "rooms:clean"],
         },
         {
           label: "Turno de Caja",
           href: "/admin/caja",
           icon: FiDollarSign,
-          permission: ["cash:read", "cash:manage"],
+          permission: ["cash:read", "cash:open", "cash:close"],
         },
         {
           label: "Reservas",
           href: "/admin/reservas",
           icon: FiCalendar,
-          permission: ["bookings:read", "bookings:manage"],
+          permission: [
+            "bookings:read",
+            "bookings:create",
+            "bookings:update",
+            "bookings:cancel",
+          ],
         },
         {
           label: "Check-In / Alquiler",
           href: "/admin/check-in",
           icon: FiLogIn,
-          permission: ["stays:read", "stays:checkin", "stays:create", "stays:manage"],
+          permission: ["stays:read", "stays:checkin", "stays:add_extra"],
         },
         {
           label: "Check-Out / Salidas",
           href: "/admin/check-out",
           icon: FiLogOut,
-          permission: ["stays:read", "stays:checkout", "stays:update", "stays:manage"],
+          permission: ["stays:read", "stays:checkout"],
         },
         {
           label: "Huéspedes",
           href: "/admin/huespedes",
           icon: FiUsers,
-          permission: ["guests:read", "guests:manage"],
+          permission: [
+            "guests:read",
+            "guests:create",
+            "guests:edit",
+            "guests:delete",
+          ],
         },
       ],
     },
@@ -115,31 +125,57 @@ export default function Sidebar({
           label: "Pisos",
           href: "/admin/pisos",
           icon: MdOutlineApartment,
-          permission: ["rooms:read", "rooms:manage", "floors:read", "floors:manage"],
+          permission: [
+            "floors:read",
+            "floors:create",
+            "floors:edit",
+            "floors:delete",
+          ],
         },
         {
           label: "Tipos de Habitación",
           href: "/admin/tipos-habitacion",
           icon: FiLayers,
-          permission: ["rooms:read", "rooms:manage"],
+          permission: [
+            "room_types:read",
+            "room_types:create",
+            "room_types:edit",
+            "room_types:delete",
+          ],
         },
         {
           label: "Habitaciones",
           href: "/admin/habitaciones",
           icon: MdOutlineMeetingRoom,
-          permission: ["rooms:read", "rooms:manage"],
+          permission: [
+            "rooms:read",
+            "rooms:create",
+            "rooms:edit",
+            "rooms:delete",
+            "rooms:clean",
+          ],
         },
         {
           label: "Categorías",
           href: "/admin/categorias",
           icon: FiTag,
-          permission: ["categories:read", "categories:manage", "products:manage"],
+          permission: [
+            "categories:read",
+            "categories:create",
+            "categories:edit",
+            "categories:delete",
+          ],
         },
         {
           label: "Productos",
           href: "/admin/productos",
           icon: FiShoppingBag,
-          permission: ["products:read", "products:manage"],
+          permission: [
+            "products:read",
+            "products:create",
+            "products:edit",
+            "products:delete",
+          ],
         },
       ],
     },
@@ -150,31 +186,41 @@ export default function Sidebar({
           label: "Reportes & Cierre",
           href: "/admin/reportes",
           icon: FiPieChart,
-          permission: "reports:read",
+          permission: ["reports:read"],
         },
         {
           label: "Usuarios",
           href: "/admin/usuarios",
           icon: FiShield,
-          permission: ["users:read", "users:manage"],
+          permission: [
+            "users:read",
+            "users:create",
+            "users:update",
+            "users:delete",
+          ],
         },
         {
           label: "Roles y Permisos",
           href: "/admin/roles",
           icon: FiKey,
-          permission: ["roles:read", "roles:manage", "users:manage"],
+          permission: [
+            "roles:read",
+            "roles:create",
+            "roles:update",
+            "roles:delete",
+          ],
         },
         {
           label: "Auditoría / Logs",
           href: "/admin/auditoria",
           icon: FiActivity,
-          permission: ["logs:read", "logs:manage"],
+          permission: ["logs:read"],
         },
         {
           label: "Configuración",
           href: "/admin/configuracion",
           icon: FiSettings,
-          permission: ["config:read", "config:manage", "users:manage"],
+          permission: ["config:read", "config:update"],
         },
       ],
     },
@@ -184,12 +230,9 @@ export default function Sidebar({
   const visibleGroups = navGroups
     .map((group) => ({
       ...group,
-      items:
-        userPermissions.length > 0
-          ? group.items.filter((item) =>
-              hasPermission(userPermissions, item.permission, userRole),
-            )
-          : group.items,
+      items: group.items.filter((item) =>
+        hasPermission(userPermissions, item.permission, userRole),
+      ),
     }))
     .filter((group) => group.items.length > 0);
 

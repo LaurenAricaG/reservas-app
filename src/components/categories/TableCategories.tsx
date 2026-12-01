@@ -35,6 +35,8 @@ export default function TableCategories({
   onDeactivate,
   onRestore,
 }: TableCategoriesProps) {
+  const showActions = canUpdate || canDelete;
+
   return (
     <ErrorBoundary variant="embedded" title="Tabla de Categorías">
       <Table>
@@ -44,14 +46,16 @@ export default function TableCategories({
             <TableHead className="text-left">Categoría</TableHead>
             <TableHead className="text-center w-32">Productos</TableHead>
             <TableHead className="text-center w-32">Estado</TableHead>
-            <TableHead className="text-center w-36">Acciones</TableHead>
+            {showActions && (
+              <TableHead className="text-center w-36">Acciones</TableHead>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
           {categories.length === 0 ? (
             <TableRow>
               <TableCell
-                colSpan={5}
+                colSpan={showActions ? 5 : 4}
                 className="text-center py-10 text-text-tertiary"
               >
                 No se encontraron categorías registradas.
@@ -99,39 +103,41 @@ export default function TableCategories({
                   </TableCell>
 
                   {/* Acciones de fila */}
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1.5">
-                      {/* Botón Editar */}
-                      {canUpdate && (
-                        <ButtonIcon
-                          onClick={() => onEdit(category)}
-                          variant="warning"
-                          icon={FiEdit2}
-                          title={`Editar categoría "${category.name}" (ID #${category.id})`}
-                        />
-                      )}
+                  {showActions && (
+                    <TableCell className="text-center">
+                      <div className="flex items-center justify-center gap-1.5">
+                        {/* Botón Editar */}
+                        {canUpdate && (
+                          <ButtonIcon
+                            onClick={() => onEdit(category)}
+                            variant="warning"
+                            icon={FiEdit2}
+                            title={`Editar categoría "${category.name}" (ID #${category.id})`}
+                          />
+                        )}
 
-                      {/* Botón Dar de baja (si está activo) */}
-                      {canDelete && isActive && (
-                        <ButtonIcon
-                          onClick={() => onDeactivate(category)}
-                          variant="danger"
-                          icon={FiTrash2}
-                          title={`Dar de baja a "${category.name}" (ID #${category.id})`}
-                        />
-                      )}
+                        {/* Botón Dar de baja (si está activo) */}
+                        {canDelete && isActive && (
+                          <ButtonIcon
+                            onClick={() => onDeactivate(category)}
+                            variant="danger"
+                            icon={FiTrash2}
+                            title={`Dar de baja a "${category.name}" (ID #${category.id})`}
+                          />
+                        )}
 
-                      {/* Botón Restaurar (si está inactivo) */}
-                      {canUpdate && !isActive && (
-                        <ButtonIcon
-                          onClick={() => onRestore(category)}
-                          variant="success"
-                          icon={FiRefreshCw}
-                          title={`Restaurar y activar "${category.name}" (ID #${category.id})`}
-                        />
-                      )}
-                    </div>
-                  </TableCell>
+                        {/* Botón Restaurar (si está inactivo) */}
+                        {canUpdate && !isActive && (
+                          <ButtonIcon
+                            onClick={() => onRestore(category)}
+                            variant="success"
+                            icon={FiRefreshCw}
+                            title={`Restaurar y activar "${category.name}" (ID #${category.id})`}
+                          />
+                        )}
+                      </div>
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })
