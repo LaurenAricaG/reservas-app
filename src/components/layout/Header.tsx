@@ -15,6 +15,8 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/utils/cn.utils";
 
+import type { HeaderCashShiftInfo } from "./DashboardLayoutClient";
+
 interface HeaderProps {
   collapsed: boolean;
   onToggle: () => void;
@@ -22,6 +24,8 @@ interface HeaderProps {
   userEmail?: string;
   userRole?: string;
   userPermissions?: string[];
+  cashShift?: HeaderCashShiftInfo | null;
+  pendingWebBookingsCount?: number | null;
 }
 
 export default function Header({
@@ -30,6 +34,8 @@ export default function Header({
   userName = "Usuario",
   userEmail = "",
   userRole = "",
+  cashShift = null,
+  pendingWebBookingsCount = null,
 }: HeaderProps) {
   const [greeting, setGreeting] = useState("¡Hola!");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -128,19 +134,38 @@ export default function Header({
 
       {/* Acciones de la derecha */}
       <div className="flex items-center gap-3 sm:gap-4">
-        {/* Estado de Turno de Caja */}
-        <div
-          onClick={() =>
-            toast.info("Turno de Caja Mañana", {
-              description: "Turno abierto por Lauren Arica a las 08:00 hrs.",
-            })
-          }
-          className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success-bg border border-success-border text-success-text text-xs font-semibold cursor-pointer shadow-2xs"
-        >
-          <span className="w-2 h-2 rounded-full bg-success-text animate-pulse"></span>
-          <span>Turno Mañana: Abierto</span>
-          <span className="font-bold ml-1">S/ 480.00</span>
-        </div>
+        {/* Estado real de Turno de Caja (solo si tiene permiso de caja) */}
+        {cashShift && (
+          <Link
+            href="/admin/caja"
+            title={
+              cashShift.isOpen
+                ? `Turno #${cashShift.shiftId} abierto por ${cashShift.openedByName}`
+                : "No hay turno de caja abierto. Clic para abrir."
+            }
+            className={cn(
+              "hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition shadow-2xs",
+              cashShift.isOpen
+                ? "bg-success-bg border-success-border text-success-text hover:opacity-90"
+                : "bg-bg-surface border-border-default text-text-secondary hover:border-brand-300",
+            )}
+          >
+            <span
+              className={cn(
+                "w-2 h-2 rounded-full",
+                cashShift.isOpen
+                  ? "bg-success-text animate-pulse"
+                  : "bg-text-tertiary",
+              )}
+            />
+            <span>{cashShift.isOpen ? "Caja Abierta" : "Caja Cerrada"}</span>
+            {cashShift.isOpen && (
+              <span className="font-mono font-bold ml-0.5">
+                S/ {cashShift.expectedCash.toFixed(2)}
+              </span>
+            )}
+          </Link>
+        )}
 
         {/* Reloj en vivo */}
         <div className="hidden md:flex items-center gap-1.5 text-xs font-medium text-text-secondary bg-bg-surface px-2.5 py-1.5 rounded-lg border border-border-default">
@@ -148,20 +173,23 @@ export default function Header({
           <span>{currentTime || "Cargando..."}</span>
         </div>
 
-        {/* Notificaciones de reservas web */}
-        <button
-          type="button"
-          onClick={() =>
-            toast.info("Reservas Web", {
-              description: "1 reserva web pendiente de confirmación hoy.",
-            })
-          }
-          className="relative p-2 text-text-secondary hover:text-brand-600 hover:bg-bg-surface rounded-xl transition-colors cursor-pointer"
-          title="Notificaciones"
-        >
-          <FiBell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-500 rounded-full"></span>
-        </button>
+        {/* Notificaciones reales de reservas web pendientes */}
+        {pendingWebBookingsCount !== null && (
+          <Link
+            href="/admin/reservas?origin=WEB&status=PENDING"
+            className="relative p-2 text-text-secondary hover:text-brand-600 hover:bg-bg-surface rounded-xl transition-colors"
+            title={
+              pendingWebBookingsCount > 0
+                ? `${pendingWebBookingsCount} reserva(s) web pendiente(s) de confirmación`
+                : "Sin reservas web pendientes"
+            }
+          >
+            <FiBell className="w-4 h-4" />
+            {pendingWebBookingsCount > 0 && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-500 rounded-full" />
+            )}
+          </Link>
+        )}
 
         {/* Perfil de Usuario Interactivo con Dropdown */}
         <div

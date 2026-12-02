@@ -8,6 +8,7 @@ import {
   FiPlus,
   FiHome,
 } from "react-icons/fi";
+import { MdCleaningServices } from "react-icons/md";
 import { Button, Select, type SelectOption } from "@/components/ui";
 import type {
   CalendarEventItem,
@@ -20,6 +21,7 @@ interface AvailabilityCalendarProps {
   canCreate: boolean;
   onSelectFreeSlot: (roomId: number, checkInDate: string, checkOutDate: string) => void;
   onSelectBookingEvent: (bookingId: number) => void;
+  onSelectStayEvent: (stayId: number) => void;
 }
 
 const VISIBLE_DAYS = 14;
@@ -86,6 +88,7 @@ export default function AvailabilityCalendar({
   canCreate,
   onSelectFreeSlot,
   onSelectBookingEvent,
+  onSelectStayEvent,
 }: AvailabilityCalendarProps) {
   const today = useMemo(() => startOfLocalDay(new Date()), []);
   const [startDate, setStartDate] = useState<Date>(() => startOfLocalDay(new Date()));
@@ -169,6 +172,10 @@ export default function AvailabilityCalendar({
             <span className="w-3 h-3 rounded-sm bg-amber-100 border border-amber-300" />
             Pendiente
           </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm bg-sky-100 border border-sky-300" />
+            En limpieza
+          </span>
           {canCreate && (
             <span className="inline-flex items-center gap-1.5 text-brand-700 font-semibold">
               <span className="w-3 h-3 rounded-sm bg-bg-surface border border-dashed border-brand-400" />
@@ -229,127 +236,201 @@ export default function AvailabilityCalendar({
             <tbody className="divide-y divide-border-soft">
               {filteredRooms.map((room) => {
                 const roomEvents = eventsByRoom.get(room.id) ?? [];
+                const isCleaningRoom = room.status === "CLEANING";
 
                 return (
                   <tr key={room.id} className="hover:bg-bg-surface/30 transition-colors">
                     {/* Columna fija de Habitación */}
                     <td className="sticky left-0 z-10 bg-bg-card px-4 py-2.5 border-r border-border-default">
                       <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-brand-50 border border-brand-200/60 text-brand-700 flex items-center justify-center shrink-0">
-                          <FiHome className="w-3.5 h-3.5" />
+                        <span
+                          className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${
+                            isCleaningRoom
+                              ? "bg-sky-50 border-sky-300 text-sky-700"
+                              : "bg-brand-50 border-brand-200/60 text-brand-700"
+                          }`}
+                          title={
+                            isCleaningRoom
+                              ? "Habitación en limpieza — apurar aseo"
+                              : undefined
+                          }
+                        >
+                          {isCleaningRoom ? (
+                            <MdCleaningServices className="w-3.5 h-3.5" />
+                          ) : (
+                            <FiHome className="w-3.5 h-3.5" />
+                          )}
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-text-primary">
-                            Hab. {room.number}
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-text-primary">
+                              Hab. {room.number}
+                            </span>
+                            {isCleaningRoom && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-sky-100 border border-sky-300 text-sky-800 text-[9px] font-bold uppercase tracking-wide whitespace-nowrap">
+                                Limpieza
+                              </span>
+                            )}
                           </div>
-                          <div className="text-[10px] text-text-tertiary truncate max-w-30">
+                          <div className="text-[10px] text-text-tertiary truncate max-w-32">
                             {room.roomTypeName} · S/ {room.basePrice.toFixed(0)}
                           </div>
                         </div>
                       </div>
                     </td>
 
-                    {/* Celdas por día */}
-                    {days.map((day) => {
-                      const dayKey = toInputDate(day);
-                      const isToday = day.getTime() === today.getTime();
-                      const isPast = day.getTime() < today.getTime();
+                    {/* Celdas por día agrupadas en barras continuas */}
+                    {(() => {
+                      const cells: React.ReactNode[] = [];
+                      let i = 0;
 
-                      // Priorizar estadía activa sobre reserva si coincidieran
-                      const matchingEvents = roomEvents.filter((ev) =>
-                        eventOccupiesDay(ev, day),
-                      );
-                      const activeEvent =
-                        matchingEvents.find((e) => e.kind === "STAY") ??
-                        matchingEvents[0] ??
-                        null;
+                      while (i < days.length) {
+                        const day = days[i];
+                        const dayKey = toInputDate(day);
+                        const isToday = day.getTime() === today.getTime();
+                        const isPast = day.getTime() < today.getTime();
 
-                      if (activeEvent) {
-                        const isStay = activeEvent.kind === "STAY";
-                        const isConfirmed = activeEvent.status === "CONFIRMED";
-                        const firstName = activeEvent.guestFullName.split(" ")[0];
-                        const isStartDay =
-                          startOfLocalDay(new Date(activeEvent.startDate)).getTime() ===
-                          day.getTime();
+                        const matchingEvents = roomEvents.filter((ev) =>
+                          eventOccupiesDay(ev, day),
+                        );
+                        const activeEvent =
+                          matchingEvents.find((e) => e.kind === "STAY") ??
+                          matchingEvents[0] ??
+                          null;
 
-                        const cellStyle = isStay
-                          ? "bg-rose-100 border-rose-300 text-rose-800"
-                          : isConfirmed
-                            ? "bg-emerald-100 border-emerald-300 text-emerald-800 hover:bg-emerald-200/80"
-                            : "bg-amber-100 border-amber-300 text-amber-800 hover:bg-amber-200/80";
+                        if (activeEvent) {
+                          // Calcular cuántas columnas consecutivas ocupa este mismo evento
+                          let span = 1;
+                          while (i + span < days.length) {
+                            const nextDay = days[i + span];
+                            const nextMatches = roomEvents.filter((ev) =>
+                              eventOccupiesDay(ev, nextDay),
+                            );
+                            const nextActive =
+                              nextMatches.find((e) => e.kind === "STAY") ??
+                              nextMatches[0] ??
+                              null;
+                            if (
+                              nextActive &&
+                              nextActive.kind === activeEvent.kind &&
+                              nextActive.id === activeEvent.id
+                            ) {
+                              span++;
+                            } else {
+                              break;
+                            }
+                          }
 
-                        const statusText = isStay
-                          ? "Estadía activa"
-                          : isConfirmed
-                            ? "Reserva confirmada"
-                            : "Reserva pendiente";
+                          const isStay = activeEvent.kind === "STAY";
+                          const isConfirmed = activeEvent.status === "CONFIRMED";
+                          const endDateObj = new Date(activeEvent.endDate);
+                          const endFormatted = new Intl.DateTimeFormat("es-PE", {
+                            day: "2-digit",
+                            month: "short",
+                          }).format(endDateObj);
 
-                        return (
+                          const cellStyle = isStay
+                            ? "bg-rose-100 border-rose-300 text-rose-800 hover:bg-rose-200/80"
+                            : isConfirmed
+                              ? "bg-emerald-100 border-emerald-300 text-emerald-800 hover:bg-emerald-200/80"
+                              : "bg-amber-100 border-amber-300 text-amber-800 hover:bg-amber-200/80";
+
+                          const statusShort = isStay
+                            ? "Ocupada"
+                            : isConfirmed
+                              ? "Confirmada"
+                              : "Pendiente";
+
+                          const displayName =
+                            span === 1
+                              ? activeEvent.guestFullName.split(" ")[0]
+                              : activeEvent.guestFullName;
+
+                          cells.push(
+                            <td
+                              key={`${dayKey}-${activeEvent.kind}-${activeEvent.id}`}
+                              colSpan={span}
+                              className="p-1 border-r border-border-soft last:border-r-0"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isStay) {
+                                    onSelectStayEvent(activeEvent.id);
+                                  } else {
+                                    onSelectBookingEvent(activeEvent.id);
+                                  }
+                                }}
+                                title={`${statusShort} · ${activeEvent.code} · ${activeEvent.guestFullName} · Salida: ${endFormatted} (clic para ver detalle)`}
+                                className={`w-full h-9 px-2.5 rounded-lg border text-[11px] font-semibold flex flex-col justify-center leading-tight transition cursor-pointer text-left overflow-hidden ${cellStyle}`}
+                              >
+                                <span className="truncate w-full">
+                                  {displayName}
+                                </span>
+                                <span className="text-[9.5px] opacity-85 truncate w-full">
+                                  {span === 1
+                                    ? `${statusShort} · →${endFormatted}`
+                                    : `${statusShort} · ${activeEvent.code} · Sale ${endFormatted}`}
+                                </span>
+                              </button>
+                            </td>,
+                          );
+
+                          i += span;
+                          continue;
+                        }
+
+                        // Celda LIBRE (si es hoy y está en limpieza, resaltar en celeste para apurar aseo)
+                        const canBookCell = canCreate && !isPast;
+                        const showCleaningToday = isToday && isCleaningRoom;
+                        cells.push(
                           <td
                             key={dayKey}
                             className={`p-1 border-r border-border-soft last:border-r-0 ${
-                              isToday ? "bg-brand-50/30" : ""
+                              showCleaningToday
+                                ? "bg-sky-50/70"
+                                : isToday
+                                  ? "bg-brand-50/30"
+                                  : ""
                             }`}
                           >
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!isStay) {
-                                  onSelectBookingEvent(activeEvent.id);
+                            {canBookCell ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSelectFreeSlot(
+                                    room.id,
+                                    dayKey,
+                                    toInputDate(addLocalDays(day, 1)),
+                                  )
                                 }
-                              }}
-                              title={`${statusText} · ${activeEvent.code} · ${activeEvent.guestFullName}`}
-                              className={`w-full h-9 px-1.5 rounded-lg border text-[10px] font-semibold flex flex-col items-center justify-center leading-tight transition ${cellStyle} ${
-                                isStay ? "cursor-default" : "cursor-pointer"
-                              }`}
-                            >
-                              <span className="truncate max-w-14">
-                                {isStartDay ? firstName : "•"}
-                              </span>
-                              <span className="text-[9px] opacity-80 truncate max-w-14">
-                                {isStartDay
-                                  ? isStay
-                                    ? "Ocup."
-                                    : isConfirmed
-                                      ? "Conf."
-                                      : "Pend."
-                                  : activeEvent.code.slice(-4)}
-                              </span>
-                            </button>
-                          </td>
+                                title={
+                                  showCleaningToday
+                                    ? `En limpieza — Apurar aseo (clic para reservar Hab. ${room.number} hoy)`
+                                    : `Libre — Clic para reservar Hab. ${room.number} desde el ${dayKey}`
+                                }
+                                className={`w-full h-9 rounded-lg border flex items-center justify-center transition cursor-pointer ${
+                                  showCleaningToday
+                                    ? "border-dashed border-sky-300 bg-sky-100/70 text-sky-700 hover:bg-sky-200/70"
+                                    : "border-transparent hover:border-dashed hover:border-brand-400 hover:bg-brand-50/60 text-transparent hover:text-brand-600"
+                                }`}
+                              >
+                                {showCleaningToday ? (
+                                  <MdCleaningServices className="w-3.5 h-3.5" />
+                                ) : (
+                                  <FiPlus className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            ) : (
+                              <div className="w-full h-9 rounded-lg bg-bg-surface/30" />
+                            )}
+                          </td>,
                         );
+                        i++;
                       }
 
-                      // Celda LIBRE
-                      const canBookCell = canCreate && !isPast;
-                      return (
-                        <td
-                          key={dayKey}
-                          className={`p-1 border-r border-border-soft last:border-r-0 ${
-                            isToday ? "bg-brand-50/30" : ""
-                          }`}
-                        >
-                          {canBookCell ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onSelectFreeSlot(
-                                  room.id,
-                                  dayKey,
-                                  toInputDate(addLocalDays(day, 1)),
-                                )
-                              }
-                              title={`Libre — Clic para reservar Hab. ${room.number} el ${dayKey}`}
-                              className="w-full h-9 rounded-lg border border-transparent hover:border-dashed hover:border-brand-400 hover:bg-brand-50/60 text-transparent hover:text-brand-600 flex items-center justify-center transition cursor-pointer"
-                            >
-                              <FiPlus className="w-3.5 h-3.5" />
-                            </button>
-                          ) : (
-                            <div className="w-full h-9 rounded-lg bg-bg-surface/30" />
-                          )}
-                        </td>
-                      );
-                    })}
+                      return cells;
+                    })()}
                   </tr>
                 );
               })}

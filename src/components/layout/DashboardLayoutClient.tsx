@@ -7,12 +7,21 @@ import Header from "./Header";
 import { cn } from "@/utils/cn.utils";
 import { usePathname } from "next/navigation";
 
+export interface HeaderCashShiftInfo {
+  isOpen: boolean;
+  shiftId: number | null;
+  openedByName: string | null;
+  expectedCash: number;
+}
+
 interface DashboardLayoutClientProps {
   initialCollapsed: boolean;
   userName?: string;
   userEmail?: string;
   userRole?: string;
   userPermissions?: string[];
+  headerCashShift?: HeaderCashShiftInfo | null;
+  pendingWebBookingsCount?: number | null;
   children: React.ReactNode;
 }
 
@@ -22,6 +31,8 @@ export default function DashboardLayoutClient({
   userEmail = "",
   userRole = "Rol",
   userPermissions = [],
+  headerCashShift = null,
+  pendingWebBookingsCount = null,
   children,
 }: DashboardLayoutClientProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -79,6 +90,8 @@ export default function DashboardLayoutClient({
           userEmail={userEmail}
           userRole={userRole}
           userPermissions={userPermissions}
+          cashShift={headerCashShift}
+          pendingWebBookingsCount={pendingWebBookingsCount}
         />
 
         {/* Área del Contenido de las páginas */}

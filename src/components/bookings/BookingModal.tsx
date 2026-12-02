@@ -9,6 +9,7 @@ import {
   FiClock,
   FiInfo,
 } from "react-icons/fi";
+import { MdCleaningServices } from "react-icons/md";
 import {
   Modal,
   Input,
@@ -150,11 +151,34 @@ export default function BookingModal({
 
   const roomOptions: SelectOption[] = useMemo(
     () =>
-      rooms.map((r) => ({
-        value: String(r.id),
-        label: `Hab. ${r.number} — ${r.roomTypeName}`,
-        description: `${r.floorName} · Noche S/ ${r.basePrice.toFixed(2)}${r.hourlyPrice ? ` · Hora S/ ${r.hourlyPrice.toFixed(2)}` : ""} · Máx. ${r.maxGuests}`,
-      })),
+      rooms.map((r) => {
+        const badgeNode =
+          r.status === "CLEANING" ? (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-100 border border-sky-300 text-sky-800 text-[10px] font-bold whitespace-nowrap">
+              <MdCleaningServices className="w-3 h-3" />
+              Limpieza
+            </span>
+          ) : r.status === "OCCUPIED" ? (
+            <span className="px-1.5 py-0.5 rounded-md bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold whitespace-nowrap">
+              Ocupada
+            </span>
+          ) : r.status === "RESERVED" ? (
+            <span className="px-1.5 py-0.5 rounded-md bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold whitespace-nowrap">
+              Reservada
+            </span>
+          ) : (
+            <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold whitespace-nowrap">
+              Libre
+            </span>
+          );
+
+        return {
+          value: String(r.id),
+          label: `Hab. ${r.number} — ${r.roomTypeName}`,
+          description: `${r.floorName} · Noche S/ ${r.basePrice.toFixed(2)}${r.hourlyPrice ? ` · Hora S/ ${r.hourlyPrice.toFixed(2)}` : ""} · Máx. ${r.maxGuests}`,
+          badge: badgeNode,
+        };
+      }),
     [rooms],
   );
 

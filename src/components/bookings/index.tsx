@@ -26,10 +26,12 @@ import BookingModal from "./BookingModal";
 import DepositModal from "./DepositModal";
 import BookingDetailModal from "./BookingDetailModal";
 import CancelBookingModal from "./CancelBookingModal";
+import StayDetailModal from "../stays/StayDetailModal";
 import {
   getBookingDetailAction,
   updateBookingStatusAction,
 } from "@/lib/booking";
+import { getStayDetailAction } from "@/lib/stay";
 import { hasPermission } from "@/utils/permissions.utils";
 import type {
   CalendarEventItem,
@@ -37,6 +39,7 @@ import type {
   SerializedBookingGuestOption,
   SerializedBookingRoomOption,
 } from "@/types/bookings";
+import type { SerializedStay } from "@/types/stays";
 
 interface BookingsProps {
   initialBookings: SerializedBooking[];
@@ -102,6 +105,10 @@ export default function Bookings({
     null,
   );
   const [isDetailLoading, setIsDetailLoading] = useState(false);
+
+  const [isStayDetailOpen, setIsStayDetailOpen] = useState(false);
+  const [detailStay, setDetailStay] = useState<SerializedStay | null>(null);
+  const [isStayDetailLoading, setIsStayDetailLoading] = useState(false);
 
   const [isConfirmBookingOpen, setIsConfirmBookingOpen] = useState(false);
   const [confirmTarget, setConfirmTarget] = useState<SerializedBooking | null>(
@@ -262,6 +269,26 @@ export default function Bookings({
     }
   };
 
+  const handleSelectCalendarStay = async (stayId: number) => {
+    setIsStayDetailOpen(true);
+    setIsStayDetailLoading(true);
+    setDetailStay(null);
+    try {
+      const res = await getStayDetailAction(stayId);
+      if (res.success && res.data) {
+        setDetailStay(res.data);
+      } else {
+        toast.error(res.message || "No se pudo cargar el detalle de la estadía.");
+        setIsStayDetailOpen(false);
+      }
+    } catch {
+      toast.error("Error de conexión al cargar el detalle de la estadía.");
+      setIsStayDetailOpen(false);
+    } finally {
+      setIsStayDetailLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -384,6 +411,7 @@ export default function Bookings({
           canCreate={canCreate}
           onSelectFreeSlot={handleSelectFreeSlot}
           onSelectBookingEvent={handleSelectCalendarBooking}
+          onSelectStayEvent={handleSelectCalendarStay}
         />
       ) : (
         <div className="bg-bg-card border border-border-default/80 rounded-2xl shadow-xs">
@@ -502,6 +530,16 @@ export default function Bookings({
         }}
         booking={detailBooking}
         isLoading={isDetailLoading}
+      />
+
+      <StayDetailModal
+        isOpen={isStayDetailOpen}
+        onClose={() => {
+          setIsStayDetailOpen(false);
+          setDetailStay(null);
+        }}
+        stay={detailStay}
+        isLoading={isStayDetailLoading}
       />
 
       <ConfirmModal
