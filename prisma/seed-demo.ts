@@ -1,5 +1,6 @@
 import { prisma } from "../src/lib/prisma";
 import bcrypt from "bcryptjs";
+import { seedBase } from "./seed-base";
 
 function addDays(base: Date, days: number, hours = 14, minutes = 0): Date {
   const d = new Date(base);
@@ -15,7 +16,10 @@ function addHours(base: Date, hours: number): Date {
 async function main() {
   console.log("🚀 Poblando base de datos con flujo completo de prueba...");
 
-  // 0. Limpiar datos transaccionales previos de prueba para evitar duplicados/colisiones
+  // 0. Ejecutar primero la siembra BASE (config, series, roles, 48 permisos y usuario admin)
+  await seedBase();
+
+  // 1. Limpiar datos transaccionales previos de prueba para evitar duplicados/colisiones
   await prisma.payment.deleteMany({});
   await prisma.stayExtraCharge.deleteMany({});
   await prisma.stayGuest.deleteMany({});
