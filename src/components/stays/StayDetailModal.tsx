@@ -1,6 +1,6 @@
 "use client";
 
-import { FiUser, FiHome, FiShoppingBag, FiCreditCard } from "react-icons/fi";
+import { FiUser, FiHome, FiShoppingBag, FiCreditCard, FiPrinter } from "react-icons/fi";
 import { Modal, Button, Badge } from "@/components/ui";
 import type {
   PaymentMethod,
@@ -102,6 +102,29 @@ export default function StayDetailModal({
               <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
             )}
           </div>
+
+          {/* Acompañantes registrados (si existen) */}
+          {stay.additionalGuests && stay.additionalGuests.length > 0 && (
+            <div className="p-3 rounded-xl bg-bg-surface/60 border border-border-soft space-y-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                Acompañantes ({stay.additionalGuests.length})
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {stay.additionalGuests.map((ag) => (
+                  <span
+                    key={ag.id}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bg-card border border-border-default text-xs text-text-primary"
+                  >
+                    <FiUser className="w-3 h-3 text-brand-600" />
+                    <span className="font-semibold">{ag.fullName}</span>
+                    <span className="font-mono text-[11px] text-text-tertiary">
+                      ({ag.documentType}: {ag.documentNumber})
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Resumen financiero */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -233,6 +256,9 @@ export default function StayDetailModal({
                       <th className="px-3 py-2 text-[10px] font-semibold uppercase text-text-secondary text-right">
                         Monto
                       </th>
+                      <th className="px-3 py-2 text-[10px] font-semibold uppercase text-text-secondary text-center w-14">
+                        Imp.
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border-soft">
@@ -251,6 +277,17 @@ export default function StayDetailModal({
                         </td>
                         <td className="px-3 py-2 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">
                           S/ {p.amount.toFixed(2)}
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          <a
+                            href={`/comprobante/${p.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Imprimir comprobante"
+                            className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-brand-600 hover:bg-brand-50 border border-transparent hover:border-brand-200 transition-colors"
+                          >
+                            <FiPrinter className="w-3.5 h-3.5" />
+                          </a>
                         </td>
                       </tr>
                     ))}

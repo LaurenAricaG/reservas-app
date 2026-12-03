@@ -234,7 +234,9 @@ export async function createStayAction(
     const uniqueAdditionalIds = Array.from(
       new Set(data.additionalGuestIds.filter((id) => id !== primaryGuest.id)),
     );
-    if (1 + uniqueAdditionalIds.length > room.roomType.maxGuests) {
+    const totalRequestedCompanions =
+      uniqueAdditionalIds.length + data.additionalCompanions.length;
+    if (1 + totalRequestedCompanions > room.roomType.maxGuests) {
       return {
         success: false,
         errors: {
@@ -330,9 +332,36 @@ export async function createStayAction(
         },
       });
 
-      if (uniqueAdditionalIds.length > 0) {
+      // Resolver acompañantes ingresados directamente (buscar por documento o registrar automáticamente)
+      const resolvedCompanionIds = new Set<number>(uniqueAdditionalIds);
+      for (const comp of data.additionalCompanions) {
+        const existingGuest = await tx.guest.findUnique({
+          where: { documentNumber: comp.documentNumber },
+          select: { id: true },
+        });
+        if (existingGuest) {
+          if (existingGuest.id !== primaryGuest.id) {
+            resolvedCompanionIds.add(existingGuest.id);
+          }
+        } else {
+          const newGuest = await tx.guest.create({
+            data: {
+              documentType: comp.documentType,
+              documentNumber: comp.documentNumber,
+              firstName: comp.firstName,
+              lastName: comp.lastName,
+              nationality: "Peruana",
+            },
+            select: { id: true },
+          });
+          resolvedCompanionIds.add(newGuest.id);
+        }
+      }
+
+      const finalCompanionIds = Array.from(resolvedCompanionIds);
+      if (finalCompanionIds.length > 0) {
         await tx.stayGuest.createMany({
-          data: uniqueAdditionalIds.map((guestId) => ({
+          data: finalCompanionIds.map((guestId) => ({
             stayId: stay.id,
             guestId,
           })),

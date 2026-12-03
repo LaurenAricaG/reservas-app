@@ -1,6 +1,6 @@
 "use client";
 
-import { FiCalendar, FiUser, FiHome, FiFileText } from "react-icons/fi";
+import { FiCalendar, FiUser, FiHome, FiFileText, FiPrinter } from "react-icons/fi";
 import { Modal, Button, Badge } from "@/components/ui";
 import type {
   BookingStatus,
@@ -221,6 +221,9 @@ export default function BookingDetailModal({
                       <th className="px-3 py-2 text-[10px] font-semibold uppercase text-text-secondary text-right">
                         Monto
                       </th>
+                      <th className="px-3 py-2 text-[10px] font-semibold uppercase text-text-secondary text-center w-14">
+                        Imp.
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border-soft">
@@ -257,6 +260,17 @@ export default function BookingDetailModal({
                           {payment.amount < 0
                             ? `-S/ ${Math.abs(payment.amount).toFixed(2)}`
                             : `S/ ${payment.amount.toFixed(2)}`}
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          <a
+                            href={`/comprobante/${payment.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Imprimir constancia / comprobante"
+                            className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-brand-600 hover:bg-brand-50 border border-transparent hover:border-brand-200 transition-colors"
+                          >
+                            <FiPrinter className="w-3.5 h-3.5" />
+                          </a>
                         </td>
                       </tr>
                     ))}

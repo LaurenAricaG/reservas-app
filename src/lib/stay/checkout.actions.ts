@@ -175,6 +175,23 @@ export async function completeCheckOutAction(
             notes: `Liquidación Check-Out — Estadía ${stay.code}`,
           },
         });
+      } else if (
+        pendingBalance === 0 &&
+        (data.receiptType === "BOLETA" || data.receiptType === "FACTURA")
+      ) {
+        // Emitir registro de comprobante formal (monto 0 en caja porque ya fue cancelado con adelantos/abonos)
+        await tx.payment.create({
+          data: {
+            stayId: stay.id,
+            cashShiftId: null,
+            amount: 0,
+            method: data.paymentMethod,
+            receiptType: data.receiptType,
+            receiptNumber,
+            reference: null,
+            notes: `Emisión de comprobante formal Check-Out (cuenta ya cancelada) — Estadía ${stay.code}`,
+          },
+        });
       }
 
       const checkOutSummary = [

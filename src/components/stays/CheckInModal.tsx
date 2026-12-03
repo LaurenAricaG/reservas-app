@@ -38,6 +38,27 @@ interface CheckInModalProps {
 }
 
 type StayMode = "NIGHTLY" | "HOURLY";
+interface CompanionDraft {
+  documentType: "DNI" | "PASSPORT" | "FOREIGNER_CARD" | "RUC" | "OTHER";
+  documentNumber: string;
+  firstName: string;
+  lastName: string;
+}
+
+const EMPTY_COMPANION = (): CompanionDraft => ({
+  documentType: "DNI",
+  documentNumber: "",
+  firstName: "",
+  lastName: "",
+});
+
+const COMPANION_DOC_OPTIONS: SelectOption[] = [
+  { value: "DNI", label: "DNI" },
+  { value: "PASSPORT", label: "Pasaporte" },
+  { value: "FOREIGNER_CARD", label: "C.E." },
+  { value: "OTHER", label: "Otro" },
+];
+
 type EntryType = "WALK_IN" | "BOOKING";
 
 function toInputDate(date: Date): string {
@@ -93,6 +114,11 @@ export default function CheckInModal({
 
   const [primaryGuestId, setPrimaryGuestId] = useState("");
   const [roomId, setRoomId] = useState("");
+  const [addCompanions, setAddCompanions] = useState(false);
+  const [companionsCount, setCompanionsCount] = useState("1");
+  const [companions, setCompanions] = useState<CompanionDraft[]>([
+    EMPTY_COMPANION(),
+  ]);
   const [expectedOutDate, setExpectedOutDate] = useState("");
   const [hoursCount, setHoursCount] = useState("3");
 
@@ -256,6 +282,9 @@ export default function CheckInModal({
     setStayMode("NIGHTLY");
     setPrimaryGuestId(guests[0] ? String(guests[0].id) : "");
     setRoomId(defaultRoom ? String(defaultRoom.id) : "");
+    setAddCompanions(false);
+    setCompanionsCount("1");
+    setCompanions([EMPTY_COMPANION()]);
     setExpectedOutDate(toInputDate(tomorrow));
     setHoursCount("3");
     setTotalRoomCost(defaultRoom ? defaultRoom.basePrice.toFixed(2) : "");
@@ -270,7 +299,7 @@ export default function CheckInModal({
     setServerError(null);
   }, [isOpen, rooms, guests, pendingBookings]);
 
-  // Al seleccionar una reserva, autocompletar datos
+  // Al seleccionar una reserva, autocompletar datos (incluidos acompañantes esperados)
   useEffect(() => {
     if (!isOpen || !selectedBooking) return;
     setPrimaryGuestId(String(selectedBooking.guestId));
@@ -283,7 +312,53 @@ export default function CheckInModal({
     setTotalRoomCost(selectedBooking.totalPrice.toFixed(2));
     setPriceManuallyEdited(true);
     setInitialPayment("0");
+
+    const expectedCompanions = Math.max(0, selectedBooking.numberOfGuests - 1);
+    if (expectedCompanions > 0) {
+      setAddCompanions(true);
+      setCompanionsCount(String(expectedCompanions));
+      setCompanions(
+        Array.from({ length: expectedCompanions }, () => EMPTY_COMPANION()),
+      );
+    } else {
+      setAddCompanions(false);
+      setCompanionsCount("1");
+      setCompanions([EMPTY_COMPANION()]);
+    }
   }, [isOpen, selectedBooking]);
+
+  const maxAdditionalGuests = Math.max(0, (selectedRoom?.maxGuests ?? 1) - 1);
+
+  const companionCountOptions: SelectOption[] = useMemo(
+    () =>
+      Array.from({ length: maxAdditionalGuests }, (_, idx) => ({
+        value: String(idx + 1),
+        label: `${idx + 1} ${idx === 0 ? "acompañante" : "acompañantes"}`,
+      })),
+    [maxAdditionalGuests],
+  );
+
+  // Ajustar acompañantes si cambia la habitación o el aforo máximo
+  useEffect(() => {
+    if (maxAdditionalGuests === 0) {
+      setAddCompanions(false);
+      setCompanionsCount("1");
+      setCompanions([EMPTY_COMPANION()]);
+      return;
+    }
+    const desired = Math.min(
+      maxAdditionalGuests,
+      Math.max(1, Number(companionsCount) || 1),
+    );
+    if (String(desired) !== companionsCount) {
+      setCompanionsCount(String(desired));
+    }
+    setCompanions((prev) => {
+      const next = prev.slice(0, desired);
+      while (next.length < desired) next.push(EMPTY_COMPANION());
+      return next;
+    });
+  }, [maxAdditionalGuests, companionsCount]);
 
   // Si cambia a una habitación sin tarifa por horas, volver a Por Noche
   useEffect(() => {
@@ -330,12 +405,33 @@ export default function CheckInModal({
         ? selectedRoom.hourlyPrice
         : selectedRoom?.basePrice ?? numericRoomCost;
 
+    // Validar campos de acompañantes si el usuario habilitó la sección
+    if (addCompanions) {
+      const compErrors: Record<string, string> = {};
+      companions.forEach((c, i) => {
+        if (!c.documentNumber.trim() || c.documentNumber.trim().length < 6) {
+          compErrors[`companion_${i}_doc`] = "Documento inválido (mín. 6 caracteres).";
+        }
+        if (!c.firstName.trim() || c.firstName.trim().length < 2) {
+          compErrors[`companion_${i}_firstName`] = "Ingresa los nombres.";
+        }
+        if (!c.lastName.trim() || c.lastName.trim().length < 2) {
+          compErrors[`companion_${i}_lastName`] = "Ingresa los apellidos.";
+        }
+      });
+      if (Object.keys(compErrors).length > 0) {
+        setErrors(compErrors);
+        return;
+      }
+    }
+
     const payload = {
       bookingId: selectedBooking ? selectedBooking.id : null,
       stayMode,
       roomId: roomId === "" ? 0 : Number(roomId),
       primaryGuestId: primaryGuestId === "" ? 0 : Number(primaryGuestId),
       additionalGuestIds: [],
+      additionalCompanions: addCompanions ? companions : [],
       expectedCheckOut: resolvedExpectedCheckOut,
       roomPrice: unitRate > 0 ? unitRate : numericRoomCost,
       totalRoomCost: totalRoomCost === "" ? 0 : Number(totalRoomCost),
@@ -626,6 +722,183 @@ export default function CheckInModal({
 
         {!isBookingRoomBlocked && (
           <>
+            {/* Acompañantes opcionales (solo si el aforo de la habitación permite > 1 persona) */}
+            {maxAdditionalGuests > 0 && (
+              <div className="p-3.5 rounded-xl bg-bg-surface/60 border border-border-default space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={addCompanions}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setAddCompanions(checked);
+                        if (!checked) {
+                          setCompanions([EMPTY_COMPANION()]);
+                          setCompanionsCount("1");
+                        }
+                      }}
+                      className="rounded border-border-default text-brand-600 focus:ring-brand-500 cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-text-primary">
+                      Agregar acompañantes (opcional)
+                    </span>
+                    <span className="text-[11px] text-text-tertiary">
+                      · máx. {maxAdditionalGuests}
+                    </span>
+                  </label>
+
+                  {addCompanions && (
+                    <div className="w-44">
+                      <Select
+                        id="companionsCount"
+                        value={companionsCount}
+                        onValueChange={(val) => setCompanionsCount(val)}
+                        options={companionCountOptions}
+                        maxVisibleItems={3}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {addCompanions && (
+                  <div className="space-y-3 pt-2 border-t border-border-soft">
+                    {companions.map((comp, index) => (
+                      <div
+                        key={`companion-${index}`}
+                        className="p-3 rounded-xl bg-bg-card border border-border-soft space-y-2.5"
+                      >
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                          Acompañante {index + 1}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <Label htmlFor={`comp-docType-${index}`}>
+                              Tipo de documento
+                            </Label>
+                            <div className="mt-1">
+                              <Select
+                                id={`comp-docType-${index}`}
+                                value={comp.documentType}
+                                onValueChange={(val) =>
+                                  setCompanions((prev) =>
+                                    prev.map((item, i) =>
+                                      i === index
+                                        ? {
+                                            ...item,
+                                            documentType:
+                                              val as CompanionDraft["documentType"],
+                                          }
+                                        : item,
+                                    ),
+                                  )
+                                }
+                                options={COMPANION_DOC_OPTIONS}
+                                maxVisibleItems={4}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <Label htmlFor={`comp-doc-${index}`} required>
+                              Número de documento
+                            </Label>
+                            <Input
+                              id={`comp-doc-${index}`}
+                              placeholder="Ej: 72345678"
+                              value={comp.documentNumber}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setCompanions((prev) =>
+                                  prev.map((item, i) =>
+                                    i === index
+                                      ? { ...item, documentNumber: val }
+                                      : item,
+                                  ),
+                                );
+                                if (errors[`companion_${index}_doc`]) {
+                                  setErrors((p) => ({
+                                    ...p,
+                                    [`companion_${index}_doc`]: "",
+                                  }));
+                                }
+                              }}
+                              error={errors[`companion_${index}_doc`]}
+                              className="mt-1 font-mono"
+                            />
+                          </div>
+
+                          <div>
+                            <Label htmlFor={`comp-first-${index}`} required>
+                              Nombres
+                            </Label>
+                            <Input
+                              id={`comp-first-${index}`}
+                              placeholder="Ej: Ana María"
+                              value={comp.firstName}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setCompanions((prev) =>
+                                  prev.map((item, i) =>
+                                    i === index
+                                      ? { ...item, firstName: val }
+                                      : item,
+                                  ),
+                                );
+                                if (errors[`companion_${index}_firstName`]) {
+                                  setErrors((p) => ({
+                                    ...p,
+                                    [`companion_${index}_firstName`]: "",
+                                  }));
+                                }
+                              }}
+                              error={errors[`companion_${index}_firstName`]}
+                              className="mt-1"
+                            />
+                          </div>
+
+                          <div>
+                            <Label htmlFor={`comp-last-${index}`} required>
+                              Apellidos
+                            </Label>
+                            <Input
+                              id={`comp-last-${index}`}
+                              placeholder="Ej: Torres Ruiz"
+                              value={comp.lastName}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setCompanions((prev) =>
+                                  prev.map((item, i) =>
+                                    i === index
+                                      ? { ...item, lastName: val }
+                                      : item,
+                                  ),
+                                );
+                                if (errors[`companion_${index}_lastName`]) {
+                                  setErrors((p) => ({
+                                    ...p,
+                                    [`companion_${index}_lastName`]: "",
+                                  }));
+                                }
+                              }}
+                              error={errors[`companion_${index}_lastName`]}
+                              className="mt-1"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {errors.additionalGuestIds && (
+                  <p className="text-xs text-danger-text font-medium">
+                    {errors.additionalGuestIds}
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Salida estimada, Garantía y Descuento */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
           {stayMode === "NIGHTLY" ? (

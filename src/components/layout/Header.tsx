@@ -13,9 +13,16 @@ import {
   FiClock,
   FiCheckCircle,
   FiChevronRight,
+  FiPlus,
+  FiLogIn,
+  FiCalendar,
+  FiUsers,
+  FiDollarSign,
 } from "react-icons/fi";
+import { MdCleaningServices } from "react-icons/md";
 import { toast } from "sonner";
 import { cn } from "@/utils/cn.utils";
+import { hasPermission } from "@/utils/permissions.utils";
 
 import type {
   HeaderCashShiftInfo,
@@ -40,6 +47,7 @@ export default function Header({
   userName = "Usuario",
   userEmail = "",
   userRole = "",
+  userPermissions = [],
   cashShift = null,
   notifications = [],
   hotelName = "Hotel Party",
@@ -47,12 +55,59 @@ export default function Header({
   const [greeting, setGreeting] = useState("¡Hola!");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isQuickOpen, setIsQuickOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+  const quickRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   const totalAlerts = notifications.reduce((acc, item) => acc + item.count, 0);
+
+  const quickActions = [
+    {
+      label: "Nuevo Check-In",
+      description: "Registrar ingreso o alquiler",
+      href: "/admin/check-in",
+      icon: FiLogIn,
+      allowed: hasPermission(userPermissions, ["stays:checkin"], userRole),
+    },
+    {
+      label: "Nueva Reserva",
+      description: "Ver calendario y reservar",
+      href: "/admin/reservas",
+      icon: FiCalendar,
+      allowed: hasPermission(userPermissions, ["bookings:create"], userRole),
+    },
+    {
+      label: "Check-Out / Salida",
+      description: "Liquidar estadía y emitir comprobante",
+      href: "/admin/check-out",
+      icon: FiLogOut,
+      allowed: hasPermission(userPermissions, ["stays:checkout"], userRole),
+    },
+    {
+      label: "Registrar Huésped",
+      description: "Agregar cliente al directorio",
+      href: "/admin/huespedes",
+      icon: FiUsers,
+      allowed: hasPermission(userPermissions, ["guests:create"], userRole),
+    },
+    {
+      label: "Turno de Caja",
+      description: cashShift?.isOpen ? "Ver o cerrar turno abierto" : "Abrir turno de caja",
+      href: "/admin/caja",
+      icon: FiDollarSign,
+      allowed: hasPermission(userPermissions, ["cash:open", "cash:close"], userRole),
+    },
+    {
+      label: "Habitaciones por limpiar",
+      description: "Marcar habitaciones como disponibles",
+      href: "/admin/habitaciones?status=CLEANING",
+      icon: MdCleaningServices,
+      allowed: hasPermission(userPermissions, ["rooms:clean"], userRole),
+    },
+  ].filter((a) => a.allowed);
 
   // Generar saludo con primer nombre
   useEffect(() => {
@@ -81,6 +136,7 @@ export default function Header({
   useEffect(() => {
     setIsDropdownOpen(false);
     setIsNotifOpen(false);
+    setIsQuickOpen(false);
   }, [pathname]);
 
   // Cerrar menús al hacer clic fuera o presionar Escape
@@ -95,16 +151,20 @@ export default function Header({
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setIsNotifOpen(false);
       }
+      if (quickRef.current && !quickRef.current.contains(e.target as Node)) {
+        setIsQuickOpen(false);
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsDropdownOpen(false);
         setIsNotifOpen(false);
+        setIsQuickOpen(false);
       }
     };
 
-    if (isDropdownOpen || isNotifOpen) {
+    if (isDropdownOpen || isNotifOpen || isQuickOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       document.addEventListener("keydown", handleKeyDown);
     }
@@ -112,7 +172,7 @@ export default function Header({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isDropdownOpen, isNotifOpen]);
+  }, [isDropdownOpen, isNotifOpen, isQuickOpen]);
 
   // Iniciales del usuario
   const getInitials = (name: string) => {
@@ -149,7 +209,71 @@ export default function Header({
       </div>
 
       {/* Acciones de la derecha */}
-      <div className="flex items-center gap-3 sm:gap-4">
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Botón de Acceso Rápido (+) */}
+        {quickActions.length > 0 && (
+          <div ref={quickRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setIsQuickOpen((prev) => !prev);
+                setIsNotifOpen(false);
+                setIsDropdownOpen(false);
+              }}
+              aria-expanded={isQuickOpen}
+              aria-label="Accesos rápidos"
+              title="Accesos rápidos"
+              className={cn(
+                "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-2xs cursor-pointer",
+                isQuickOpen && "ring-2 ring-brand-200",
+              )}
+            >
+              <FiPlus
+                className={cn(
+                  "w-4 h-4 transition-transform duration-150",
+                  isQuickOpen && "rotate-45",
+                )}
+              />
+              <span className="hidden sm:inline">Rápido</span>
+            </button>
+
+            {isQuickOpen && (
+              <div className="absolute right-0 top-full mt-3 w-72 bg-bg-card border border-border-default rounded-2xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-2.5 py-1.5 border-b border-border-soft">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+                    Accesos Rápidos
+                  </span>
+                </div>
+                <div className="pt-1.5 space-y-1">
+                  {quickActions.map((action) => {
+                    const Icon = action.icon;
+                    return (
+                      <Link
+                        key={action.href}
+                        href={action.href}
+                        onClick={() => setIsQuickOpen(false)}
+                        className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-bg-surface border border-transparent hover:border-border-soft transition-colors"
+                      >
+                        <span className="w-8 h-8 rounded-lg bg-brand-50 border border-brand-200/60 text-brand-600 flex items-center justify-center shrink-0">
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold text-text-primary truncate">
+                            {action.label}
+                          </p>
+                          <p className="text-[11px] text-text-tertiary truncate">
+                            {action.description}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Estado real de Turno de Caja (solo si tiene permiso de caja) */}
         {cashShift && (
           <Link
@@ -196,6 +320,7 @@ export default function Header({
             onClick={() => {
               setIsNotifOpen((prev) => !prev);
               setIsDropdownOpen(false);
+              setIsQuickOpen(false);
             }}
             aria-expanded={isNotifOpen}
             aria-label="Alertas operativas"
@@ -283,7 +408,11 @@ export default function Header({
         >
           <button
             type="button"
-            onClick={() => setIsDropdownOpen((prev) => !prev)}
+            onClick={() => {
+              setIsDropdownOpen((prev) => !prev);
+              setIsNotifOpen(false);
+              setIsQuickOpen(false);
+            }}
             aria-expanded={isDropdownOpen}
             aria-label="Menú de usuario"
             className={cn(

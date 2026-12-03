@@ -2,6 +2,32 @@ import { z } from "zod";
 
 const stayModeEnum = z.enum(["NIGHTLY", "HOURLY"]);
 const paymentMethodEnum = z.enum(["CASH", "CARD", "TRANSFER", "YAPE", "PLIN"]);
+const documentTypeEnum = z.enum([
+  "DNI",
+  "PASSPORT",
+  "FOREIGNER_CARD",
+  "RUC",
+  "OTHER",
+]);
+
+const companionSchema = z.object({
+  documentType: documentTypeEnum.default("DNI"),
+  documentNumber: z
+    .string()
+    .trim()
+    .min(6, "Ingresa un documento válido (mín. 6 caracteres).")
+    .max(20, "Documento demasiado largo."),
+  firstName: z
+    .string()
+    .trim()
+    .min(2, "Ingresa el nombre del acompañante.")
+    .max(80, "Nombre demasiado largo."),
+  lastName: z
+    .string()
+    .trim()
+    .min(2, "Ingresa el apellido del acompañante.")
+    .max(80, "Apellido demasiado largo."),
+});
 
 const optionalText = (maxLen: number, label: string) =>
   z
@@ -25,6 +51,7 @@ export const createStaySchema = z
       .int("Huésped inválido.")
       .positive("Selecciona un huésped válido."),
     additionalGuestIds: z.array(z.number().int().positive()).default([]),
+    additionalCompanions: z.array(companionSchema).default([]),
     expectedCheckOut: z
       .string({ message: "Indica la fecha/hora estimada de salida." })
       .min(1, "Indica la fecha/hora estimada de salida."),
