@@ -14,6 +14,15 @@ export interface HeaderCashShiftInfo {
   expectedCash: number;
 }
 
+export interface HeaderNotificationItem {
+  id: string;
+  title: string;
+  description: string;
+  count: number;
+  href: string;
+  tone: "brand" | "danger" | "info" | "warning";
+}
+
 interface DashboardLayoutClientProps {
   initialCollapsed: boolean;
   userName?: string;
@@ -21,7 +30,9 @@ interface DashboardLayoutClientProps {
   userRole?: string;
   userPermissions?: string[];
   headerCashShift?: HeaderCashShiftInfo | null;
-  pendingWebBookingsCount?: number | null;
+  notifications?: HeaderNotificationItem[];
+  hotelName?: string;
+  hotelLogoUrl?: string | null;
   children: React.ReactNode;
 }
 
@@ -32,7 +43,9 @@ export default function DashboardLayoutClient({
   userRole = "Rol",
   userPermissions = [],
   headerCashShift = null,
-  pendingWebBookingsCount = null,
+  notifications = [],
+  hotelName = "Hotel Party",
+  hotelLogoUrl = null,
   children,
 }: DashboardLayoutClientProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -72,6 +85,8 @@ export default function DashboardLayoutClient({
         onClose={() => setMobileOpen(false)}
         userRole={userRole}
         userPermissions={userPermissions}
+        hotelName={hotelName}
+        hotelLogoUrl={hotelLogoUrl}
       />
 
       {/* Contenedor de Contenido Principal */}
@@ -91,7 +106,8 @@ export default function DashboardLayoutClient({
           userRole={userRole}
           userPermissions={userPermissions}
           cashShift={headerCashShift}
-          pendingWebBookingsCount={pendingWebBookingsCount}
+          notifications={notifications}
+          hotelName={hotelName}
         />
 
         {/* Área del Contenido de las páginas */}

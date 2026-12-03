@@ -11,11 +11,16 @@ import {
   FiGlobe,
   FiBell,
   FiClock,
+  FiCheckCircle,
+  FiChevronRight,
 } from "react-icons/fi";
 import { toast } from "sonner";
 import { cn } from "@/utils/cn.utils";
 
-import type { HeaderCashShiftInfo } from "./DashboardLayoutClient";
+import type {
+  HeaderCashShiftInfo,
+  HeaderNotificationItem,
+} from "./DashboardLayoutClient";
 
 interface HeaderProps {
   collapsed: boolean;
@@ -25,7 +30,8 @@ interface HeaderProps {
   userRole?: string;
   userPermissions?: string[];
   cashShift?: HeaderCashShiftInfo | null;
-  pendingWebBookingsCount?: number | null;
+  notifications?: HeaderNotificationItem[];
+  hotelName?: string;
 }
 
 export default function Header({
@@ -35,13 +41,18 @@ export default function Header({
   userEmail = "",
   userRole = "",
   cashShift = null,
-  pendingWebBookingsCount = null,
+  notifications = [],
+  hotelName = "Hotel Party",
 }: HeaderProps) {
   const [greeting, setGreeting] = useState("¡Hola!");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+
+  const totalAlerts = notifications.reduce((acc, item) => acc + item.count, 0);
 
   // Generar saludo con primer nombre
   useEffect(() => {
@@ -66,12 +77,13 @@ export default function Header({
     return () => clearInterval(interval);
   }, []);
 
-  // Cerrar menú al cambiar de ruta
+  // Cerrar menús al cambiar de ruta
   useEffect(() => {
     setIsDropdownOpen(false);
+    setIsNotifOpen(false);
   }, [pathname]);
 
-  // Cerrar menú al hacer clic fuera o presionar Escape
+  // Cerrar menús al hacer clic fuera o presionar Escape
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -80,15 +92,19 @@ export default function Header({
       ) {
         setIsDropdownOpen(false);
       }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setIsNotifOpen(false);
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsDropdownOpen(false);
+        setIsNotifOpen(false);
       }
     };
 
-    if (isDropdownOpen) {
+    if (isDropdownOpen || isNotifOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       document.addEventListener("keydown", handleKeyDown);
     }
@@ -96,7 +112,7 @@ export default function Header({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isDropdownOpen]);
+  }, [isDropdownOpen, isNotifOpen]);
 
   // Iniciales del usuario
   const getInitials = (name: string) => {
@@ -127,7 +143,7 @@ export default function Header({
             {greeting}
           </h1>
           <p className="text-[11px] text-text-tertiary hidden sm:block mt-0.5">
-            Hotel Party PMS · Panel Operativo
+            {hotelName} · Panel Operativo
           </p>
         </div>
       </div>
@@ -173,23 +189,92 @@ export default function Header({
           <span>{currentTime || "Cargando..."}</span>
         </div>
 
-        {/* Notificaciones reales de reservas web pendientes */}
-        {pendingWebBookingsCount !== null && (
-          <Link
-            href="/admin/reservas?origin=WEB&status=PENDING"
-            className="relative p-2 text-text-secondary hover:text-brand-600 hover:bg-bg-surface rounded-xl transition-colors"
-            title={
-              pendingWebBookingsCount > 0
-                ? `${pendingWebBookingsCount} reserva(s) web pendiente(s) de confirmación`
-                : "Sin reservas web pendientes"
-            }
+        {/* Centro de Alertas Operativas */}
+        <div ref={notifRef} className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setIsNotifOpen((prev) => !prev);
+              setIsDropdownOpen(false);
+            }}
+            aria-expanded={isNotifOpen}
+            aria-label="Alertas operativas"
+            className={cn(
+              "relative p-2 text-text-secondary hover:text-brand-600 hover:bg-bg-surface rounded-xl transition-colors cursor-pointer",
+              isNotifOpen && "bg-bg-surface text-brand-600 ring-2 ring-brand-100",
+            )}
+            title="Alertas operativas"
           >
             <FiBell className="w-4 h-4" />
-            {pendingWebBookingsCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-500 rounded-full" />
+            {totalAlerts > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center leading-none">
+                {totalAlerts > 9 ? "9+" : totalAlerts}
+              </span>
             )}
-          </Link>
-        )}
+          </button>
+
+          {isNotifOpen && (
+            <div className="absolute right-0 top-full mt-3 w-80 bg-bg-card border border-border-default rounded-2xl shadow-xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="px-2.5 py-2 border-b border-border-soft flex items-center justify-between">
+                <span className="text-xs font-bold text-text-primary">
+                  Alertas Operativas
+                </span>
+                <span className="text-[11px] font-semibold text-text-tertiary">
+                  {totalAlerts > 0 ? `${totalAlerts} pendiente(s)` : "Al día"}
+                </span>
+              </div>
+
+              {notifications.length === 0 ? (
+                <div className="py-8 px-4 text-center space-y-1.5">
+                  <FiCheckCircle className="w-6 h-6 text-emerald-600 mx-auto" />
+                  <p className="text-xs font-semibold text-text-primary">
+                    Todo al día
+                  </p>
+                  <p className="text-[11px] text-text-tertiary">
+                    No hay alertas operativas pendientes para tu rol.
+                  </p>
+                </div>
+              ) : (
+                <div className="pt-2 space-y-1.5">
+                  {notifications.map((item) => {
+                    const dotClass =
+                      item.tone === "danger"
+                        ? "bg-rose-500"
+                        : item.tone === "warning"
+                          ? "bg-amber-500"
+                          : item.tone === "info"
+                            ? "bg-sky-500"
+                            : "bg-brand-600";
+
+                    return (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        onClick={() => setIsNotifOpen(false)}
+                        className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl hover:bg-bg-surface border border-transparent hover:border-border-soft transition-colors"
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <span
+                            className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${dotClass}`}
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-text-primary truncate">
+                              {item.title}
+                            </p>
+                            <p className="text-[11px] text-text-secondary leading-snug mt-0.5">
+                              {item.description}
+                            </p>
+                          </div>
+                        </div>
+                        <FiChevronRight className="w-4 h-4 text-text-tertiary shrink-0" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Perfil de Usuario Interactivo con Dropdown */}
         <div

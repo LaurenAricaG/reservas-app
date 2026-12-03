@@ -32,6 +32,8 @@ interface SidebarProps {
   onClose: () => void;
   userRole?: string;
   userPermissions?: string[];
+  hotelName?: string;
+  hotelLogoUrl?: string | null;
 }
 
 export default function Sidebar({
@@ -40,6 +42,8 @@ export default function Sidebar({
   onClose,
   userRole,
   userPermissions = [],
+  hotelName = "Hotel Party",
+  hotelLogoUrl = null,
 }: SidebarProps) {
   const pathname = usePathname();
   const [hoveredItem, setHoveredItem] = useState<{
@@ -261,17 +265,25 @@ export default function Sidebar({
             collapsed && "md:justify-center",
           )}
         >
-          <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-black text-lg shadow-sm shrink-0">
-            P
-          </div>
+          {hotelLogoUrl ? (
+            <img
+              src={hotelLogoUrl}
+              alt={hotelName}
+              className="w-10 h-10 rounded-xl object-cover border border-border-default shadow-sm shrink-0"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-black text-lg shadow-sm shrink-0">
+              {hotelName.trim().charAt(0).toUpperCase() || "H"}
+            </div>
+          )}
           <div
             className={cn(
               "transition-all duration-300 overflow-hidden whitespace-nowrap",
               collapsed ? "md:max-w-0 md:opacity-0" : "max-w-40 opacity-100",
             )}
           >
-            <h2 className="font-bold text-sm text-text-primary leading-tight">
-              Hotel Party
+            <h2 className="font-bold text-sm text-text-primary leading-tight truncate">
+              {hotelName}
             </h2>
             <span className="text-[10px] font-medium text-text-tertiary">
               Sistema Hotelero

@@ -1,47 +1,123 @@
-import Link from "next/link";
-import { FiArrowRight, FiShield, FiSliders } from "react-icons/fi";
+import { prisma } from "@/lib/prisma";
+import PublicPortal from "@/components/public/PublicPortal";
+import type {
+  PublicAvailabilityMap,
+  PublicHotelInfo,
+  PublicRoomTypeItem,
+} from "@/types/public";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+function toInputDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export default async function HomePage() {
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const defaultCheckIn = toInputDate(today);
+  const defaultCheckOut = toInputDate(tomorrow);
+
+  const checkInDate = new Date(`${defaultCheckIn}T14:00:00`);
+  const checkOutDate = new Date(`${defaultCheckOut}T12:00:00`);
+
+  const [configDb, roomTypesDb, operationalRoomsDb, conflictingBookings, conflictingStays] =
+    await Promise.all([
+      prisma.hotelConfig.findFirst({ orderBy: { id: "asc" } }),
+      prisma.roomType.findMany({
+        where: { isActive: true, deletedAt: null },
+        orderBy: { basePrice: "asc" },
+      }),
+      prisma.room.findMany({
+        where: {
+          deletedAt: null,
+          status: { not: "MAINTENANCE" },
+          roomType: { isActive: true, deletedAt: null },
+        },
+        select: { id: true, roomTypeId: true },
+        orderBy: { number: "asc" },
+      }),
+      prisma.booking.findMany({
+        where: {
+          status: { in: ["PENDING", "CONFIRMED", "CHECKED_IN"] },
+          checkInDate: { lt: checkOutDate },
+          checkOutDate: { gt: checkInDate },
+        },
+        select: { roomId: true },
+      }),
+      prisma.stay.findMany({
+        where: {
+          status: "ACTIVE",
+          checkInAt: { lt: checkOutDate },
+          expectedCheckOut: { gt: checkInDate },
+        },
+        select: { roomId: true },
+      }),
+    ]);
+
+  const hotel: PublicHotelInfo = {
+    name: configDb?.name || "Hotel Party",
+    description:
+      configDb?.description ||
+      "Alojamiento confortable con atención personalizada y reserva directa.",
+    address: configDb?.address ?? null,
+    phone: configDb?.phone ?? null,
+    whatsapp: configDb?.whatsapp ?? null,
+    email: configDb?.email ?? null,
+    checkInTime: configDb?.checkInTime || "14:00",
+    checkOutTime: configDb?.checkOutTime || "12:00",
+    ruc: configDb?.ruc ?? null,
+    logoUrl: configDb?.logoUrl ?? null,
+  };
+
+  const busyRoomIds = new Set<number>([
+    ...conflictingBookings.map((b) => b.roomId),
+    ...conflictingStays.map((s) => s.roomId),
+  ]);
+
+  const totalByType = new Map<number, number>();
+  const initialAvailability: PublicAvailabilityMap = {};
+
+  for (const room of operationalRoomsDb) {
+    totalByType.set(room.roomTypeId, (totalByType.get(room.roomTypeId) ?? 0) + 1);
+    if (!initialAvailability[room.roomTypeId]) {
+      initialAvailability[room.roomTypeId] = {
+        availableCount: 0,
+        firstAvailableRoomId: null,
+      };
+    }
+    if (!busyRoomIds.has(room.id)) {
+      initialAvailability[room.roomTypeId].availableCount++;
+      if (initialAvailability[room.roomTypeId].firstAvailableRoomId === null) {
+        initialAvailability[room.roomTypeId].firstAvailableRoomId = room.id;
+      }
+    }
+  }
+
+  const roomTypes: PublicRoomTypeItem[] = roomTypesDb.map((rt) => ({
+    id: rt.id,
+    name: rt.name,
+    description: rt.description,
+    basePrice: Number(rt.basePrice),
+    hourlyPrice: rt.hourlyPrice ? Number(rt.hourlyPrice) : null,
+    maxGuests: rt.maxGuests,
+    amenities: rt.amenities,
+    images: rt.images,
+    totalOperationalRooms: totalByType.get(rt.id) ?? 0,
+  }));
+
   return (
-    <main className="min-h-screen bg-bg-page flex flex-col items-center justify-center p-6 text-center">
-      <div className="max-w-xl w-full bg-bg-card border border-border-default rounded-3xl p-8 shadow-xs space-y-6">
-        <div className="w-16 h-16 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-black text-2xl mx-auto shadow-sm">
-          P
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-2xl font-black text-text-primary">Hotel Party</h1>
-          <p className="text-xs text-text-secondary leading-relaxed">
-            Portal web público para huéspedes y sistema de reservas online.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link
-            href="/login"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-text-on-accent text-xs font-bold rounded-xl shadow-xs transition-colors"
-          >
-            <FiShield className="w-4 h-4" />
-            <span>Iniciar Sesión (/login)</span>
-            <FiArrowRight className="w-3.5 h-3.5" />
-          </Link>
-
-          <Link
-            href="/admin"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-bg-surface hover:bg-brand-50 border border-border-default text-text-primary text-xs font-semibold rounded-xl transition-colors"
-          >
-            <span>Ir al Rack (/admin)</span>
-          </Link>
-
-          <Link
-            href="/demo-ui"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-bg-surface hover:bg-brand-50 border border-border-default text-text-primary text-xs font-semibold rounded-xl transition-colors"
-          >
-            <FiSliders className="w-4 h-4 text-brand-600" />
-            <span>Catálogo UI</span>
-          </Link>
-        </div>
-      </div>
-    </main>
+    <PublicPortal
+      hotel={hotel}
+      roomTypes={roomTypes}
+      initialAvailability={initialAvailability}
+      defaultCheckIn={defaultCheckIn}
+      defaultCheckOut={defaultCheckOut}
+    />
   );
 }
