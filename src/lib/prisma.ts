@@ -7,9 +7,26 @@ const globalForPrisma = globalThis as unknown as {
   adapter: PrismaPg | undefined;
 };
 
-const connectionString = `${process.env.DATABASE_URL}`;
+const rawConnectionString = `${process.env.DATABASE_URL ?? ""}`;
+const isRemoteDb =
+  rawConnectionString.includes("supabase.com") ||
+  rawConnectionString.includes("supabase.co") ||
+  rawConnectionString.includes("sslmode=");
 
-const adapter = globalForPrisma.adapter ?? new PrismaPg({ connectionString });
+// Evitar que pg-connection-string trate sslmode=require como verify-full contra Supavisor
+const cleanConnectionString = isRemoteDb
+  ? rawConnectionString
+      .replace(/([?&])sslmode=[^&]*/gi, "$1")
+      .replace(/[?&]$/, "")
+      .replace(/\?&/, "?")
+  : rawConnectionString;
+
+const adapter =
+  globalForPrisma.adapter ??
+  new PrismaPg({
+    connectionString: cleanConnectionString,
+    ...(isRemoteDb ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
 
