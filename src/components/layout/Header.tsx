@@ -238,7 +238,7 @@ export default function Header({
             </button>
 
             {isQuickOpen && (
-              <div className="absolute right-0 top-full mt-3 w-72 bg-bg-card border border-border-default rounded-2xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed inset-x-3 top-18 max-h-[calc(100vh-5.5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-72 sm:max-h-none bg-bg-card border border-border-default rounded-2xl shadow-xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-2.5 py-1.5 border-b border-border-soft">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
                     Accesos Rápidos
@@ -339,7 +339,7 @@ export default function Header({
           </button>
 
           {isNotifOpen && (
-            <div className="absolute right-0 top-full mt-3 w-80 bg-bg-card border border-border-default rounded-2xl shadow-xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="fixed inset-x-3 top-18 max-h-[calc(100vh-5.5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-80 sm:max-h-none bg-bg-card border border-border-default rounded-2xl shadow-xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               <div className="px-2.5 py-2 border-b border-border-soft flex items-center justify-between">
                 <span className="text-xs font-bold text-text-primary">
                   Alertas Operativas
@@ -450,7 +450,7 @@ export default function Header({
 
           {/* Menú Desplegable */}
           {isDropdownOpen && (
-            <div className="absolute right-0 top-full mt-3 w-64 sm:w-72 bg-bg-card border border-border-default rounded-2xl shadow-xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+            <div className="fixed inset-x-3 top-18 max-h-[calc(100vh-5.5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-72 sm:max-h-none bg-bg-card border border-border-default rounded-2xl shadow-xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
               {/* Tarjeta de Información de Usuario */}
               <div className="p-3 bg-bg-surface rounded-xl border border-border-soft flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">

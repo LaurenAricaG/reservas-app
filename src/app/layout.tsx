@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import "../styles/globals.css";
 import { Toaster } from "sonner";
+import TopProgressBar from "@/components/ui/TopProgressBar";
 
 export const metadata = {
   title: "Hotel Party - Sistema de Gestión Hotelera",
@@ -14,6 +16,9 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className="font-sans antialiased">
+        <Suspense fallback={null}>
+          <TopProgressBar />
+        </Suspense>
         {children}
         <Toaster richColors position="top-right" closeButton />
       </body>
